@@ -1,0 +1,4290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#efeae0">
+  <meta name="description" content="A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Off-Duty Slip">
+  <meta property="og:description" content="A quiet vintage thermal receipt printer. Press and hold to stamp today off duty, or print a small proof slip with zero streaks and zero uploads.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Off-Duty Slip">
+  <title>Off-Duty Slip</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #efeae0;
+  --bg-desk: #e5dfd2;
+  --surface: #faf7f0;
+  --surface-machine: #f6f2e9;
+  --ink: #282623;
+  --ink-soft: #5f5951;
+  --ink-muted: #6e675e;
+  --accent: #b33b2e;
+  --accent-deep: #922d22;
+  --accent-soft: rgba(179, 59, 46, 0.11);
+  --proof: #314b46;
+  --proof-deep: #243935;
+  --proof-soft: rgba(49, 75, 70, 0.11);
+  --line: #d7d0c2;
+  --line-soft: #e6e0d3;
+  --paper: #fcfaf4;
+  --paper-edge: #e2dac9;
+  --slot: #262320;
+  --shadow-paper: 0 12px 26px -14px rgba(40, 34, 26, 0.28), 0 2px 6px rgba(40, 34, 26, 0.08);
+  --shadow-machine: 0 10px 28px -18px rgba(40, 34, 26, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans Mono CJK TC", "Microsoft JhengHei", monospace;
+  --font-serif: ui-serif, "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--bg);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(32px, 5svh, 58px);
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --top-gap: 28px;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(circle at 82% 88%, rgba(204, 194, 176, 0.34) 0%, rgba(204, 194, 176, 0) 55%);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(22px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+}
+
+.app-shell {
+  width: min(100%, 66rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(22px, env(safe-area-inset-bottom, 0px)));
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.title-group h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.8vw, 1.52rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.version-tag {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.author-by {
+  color: var(--ink-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, a.button-like, #offline {
+  font: inherit;
+  color: inherit;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease, color 140ms ease;
+}
+
+button:hover:not(:disabled), select:hover, #offline:hover {
+  background: #fffdf9;
+  border-color: #c2b9a9;
+}
+
+button:active:not(:disabled), #offline:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  background: var(--surface);
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  min-width: var(--tap-min);
+  height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 0;
+}
+
+/* Main Layout */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 860px) {
+  .desk {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: 28px;
+    align-items: start;
+  }
+}
+
+/* Left Panel: Vintage Thermal Slip Machine */
+.printer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.printer-body {
+  background: var(--surface-machine);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 24px);
+  box-shadow: var(--shadow-machine);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg-desk);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.mode-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 2px 6px rgba(40, 34, 26, 0.08);
+}
+
+.mode-tab[data-mode="off-duty"].is-active {
+  color: var(--accent-deep);
+}
+
+.mode-tab[data-mode="proof"].is-active {
+  color: var(--proof-deep);
+}
+
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.mode-tab.is-active .tab-dot {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.dot-red {
+  background: var(--accent);
+}
+
+.dot-ink {
+  background: var(--proof);
+}
+
+.mode-prompt {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+
+/* Dotted Paper Input Lines */
+.paper-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.slip-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 8px;
+}
+
+.slip-field:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.line-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  user-select: none;
+  padding-top: 1px;
+}
+
+.slip-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.4;
+  padding: 8px 2px;
+  min-height: 40px;
+}
+
+.slip-field input::placeholder {
+  color: #8f877b;
+}
+
+.slip-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+body[data-mode="proof"] .slip-field input:focus-visible,
+body[data-mode="proof"] :focus-visible {
+  outline-color: var(--proof);
+}
+
+/* Primary Action Dock */
+.action-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stamp-trigger {
+  position: relative;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: #fdfaf5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: start;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow: 0 6px 16px -10px rgba(146, 45, 34, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.stamp-trigger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-deep);
+  transform-origin: left center;
+  transform: scaleX(var(--hold-progress, 0));
+  transition: transform 60ms linear;
+  z-index: 0;
+}
+
+html[dir="rtl"] .stamp-trigger::before {
+  transform-origin: right center;
+}
+
+.stamp-trigger > * {
+  position: relative;
+  z-index: 1;
+}
+
+.stamp-trigger:hover:not(:disabled) {
+  background: #a43428;
+  border-color: #a43428;
+}
+
+.stamp-trigger.is-holding {
+  transform: scale(0.99);
+}
+
+body[data-mode="proof"] .stamp-trigger {
+  border-color: var(--proof);
+  background: var(--proof);
+  box-shadow: 0 6px 16px -10px rgba(36, 57, 53, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body[data-mode="proof"] .stamp-trigger::before {
+  background: var(--proof-deep);
+}
+
+body[data-mode="proof"] .stamp-trigger:hover:not(:disabled) {
+  background: #2a423d;
+  border-color: #2a423d;
+}
+
+.stamp-progress-ring {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 6;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: #fdfaf5;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 289.03;
+  stroke-dashoffset: 289.03;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+body[data-mode="proof"] .stamp-progress-ring {
+  display: none;
+}
+
+.stamp-seal-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stamp-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-inline-end: 36px;
+}
+
+body[data-mode="proof"] .stamp-copy {
+  padding-inline-end: 0;
+}
+
+.stamp-copy strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.stamp-copy span {
+  font-size: 0.82rem;
+  opacity: 0.9;
+  line-height: 1.3;
+}
+
+.stamp-hint {
+  margin: 0;
+  min-height: 1.35em;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  padding-inline: 2px;
+}
+
+.stamp-hint.is-warn {
+  color: var(--accent-deep);
+}
+
+/* Footer controls inside printer */
+.printer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.privacy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding-inline: 2px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.privacy-toggle input[type="checkbox"],
+.help-pref-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+body[data-mode="proof"] .privacy-toggle input[type="checkbox"] {
+  accent-color: var(--proof);
+}
+
+.subtle-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  background: transparent;
+  border-color: var(--line);
+}
+
+.subtle-toggle[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.privacy-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding-inline: 6px;
+}
+
+/* Right Panel: Slot & Printed Paper Tray */
+.tray-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.slot-bezel {
+  width: 100%;
+  max-width: 26rem;
+  background: #33302c;
+  border: 1px solid #262320;
+  border-radius: 14px 14px 10px 10px;
+  padding: 12px 16px 10px;
+  box-shadow: 0 8px 18px -12px rgba(24, 21, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 3;
+}
+
+.slot-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slot-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: #6c7a6e;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  transition: background-color 180ms ease;
+}
+
+.slot-led.is-busy {
+  background: #c84b3c;
+}
+
+.slot-text {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: #b7afa1;
+}
+
+.slot-mouth {
+  height: 9px;
+  width: 100%;
+  border-radius: 99px;
+  background: #141210;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.paper-stage {
+  width: 100%;
+  max-width: 24.5rem;
+  margin-top: -4px;
+  padding: 0 6px 8px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-tray {
+  width: 100%;
+  padding: 36px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink-muted);
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: rgba(250, 247, 240, 0.42);
+}
+
+.ghost-slip {
+  width: 120px;
+  padding: 16px 14px;
+  border: 1px dashed #cbc3b4;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0.65;
+}
+
+.ghost-line {
+  height: 4px;
+  background: #cbc3b4;
+  border-radius: 99px;
+  width: 100%;
+}
+
+.ghost-line.short { width: 46%; }
+.ghost-line.mid { width: 72%; }
+
+.empty-tray p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Thermal Receipt Paper */
+.receipt-wrapper {
+  width: 100%;
+  transform-origin: top center;
+  transition: transform 320ms cubic-bezier(0.22, 0.85, 0.25, 1), opacity 220ms ease;
+}
+
+.receipt-wrapper[hidden] {
+  display: none;
+}
+
+.receipt-wrapper.is-feeding {
+  animation: feedSlip 820ms steps(9, end) forwards;
+}
+
+.receipt-wrapper.is-torn {
+  margin-top: 18px;
+  transform: rotate(-0.8deg);
+  transition: margin-top 360ms cubic-bezier(0.2, 0.9, 0.25, 1), transform 360ms ease;
+}
+
+@keyframes feedSlip {
+  0% {
+    transform: translateY(-92%);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+.receipt-paper {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  filter: drop-shadow(0 10px 16px rgba(40, 34, 26, 0.16));
+}
+
+.receipt-edge {
+  height: 9px;
+  width: 100%;
+  background-color: transparent;
+  background-repeat: repeat-x;
+  background-size: 18px 18px;
+}
+
+/* Pure CSS sawtooth edges (zero url/data deps to stay 100% offline-lint clean) */
+.receipt-edge-top {
+  display: none;
+  background-image:
+    linear-gradient(135deg, transparent 75%, var(--paper) 75%),
+    linear-gradient(225deg, transparent 75%, var(--paper) 75%);
+  background-position: 0 -9px, 0 -9px;
+}
+
+.receipt-wrapper.is-torn .receipt-edge-top {
+  display: block;
+}
+
+.receipt-edge-bottom {
+  background-image:
+    linear-gradient(45deg, transparent 75%, var(--paper) 75%),
+    linear-gradient(315deg, transparent 75%, var(--paper) 75%);
+  background-position: 0 0, 0 0;
+}
+
+.receipt-body {
+  padding: 22px 22px 20px;
+  font-family: var(--font-mono);
+  background: var(--paper);
+  background-image: linear-gradient(180deg, rgba(215, 206, 190, 0.22) 0%, rgba(252, 250, 244, 0) 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.receipt-wrapper.is-torn .receipt-body {
+  background-image: none;
+  padding-top: 16px;
+}
+
+.receipt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.receipt-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.receipt-paper[data-mode="proof"] .receipt-kicker {
+  color: var(--proof-deep);
+}
+
+.receipt-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+html[dir="rtl"] .receipt-meta {
+  align-items: flex-start;
+}
+
+.receipt-rule {
+  height: 0;
+  border-top: 1px dashed #bdb4a4;
+}
+
+.receipt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.receipt-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.receipt-item-idx {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.receipt-closing {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.ink-stamp {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 72px;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 2.5px solid var(--accent);
+  border-radius: 5px;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotate(-5deg);
+  opacity: 0.9;
+  box-shadow: inset 0 0 0 1px rgba(179, 59, 46, 0.25);
+  max-width: 112px;
+  overflow-wrap: anywhere;
+}
+
+.ink-stamp.is-proof {
+  border-color: var(--proof);
+  color: var(--proof);
+  border-radius: 999px;
+  min-width: 68px;
+  min-height: 68px;
+  padding: 10px;
+  font-size: 0.76rem;
+  transform: rotate(4deg);
+  box-shadow: inset 0 0 0 1px rgba(49, 75, 70, 0.24);
+}
+
+.ink-stamp.is-pop {
+  animation: stampLand 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+@keyframes stampLand {
+  0% { transform: rotate(-10deg) scale(1.38); opacity: 0.25; }
+  70% { transform: rotate(-4deg) scale(0.96); opacity: 0.95; }
+  100% { transform: rotate(-5deg) scale(1); opacity: 0.9; }
+}
+
+/* Slip Actions */
+.slip-actions {
+  width: 100%;
+  max-width: 24.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.slip-actions[hidden] {
+  display: none;
+}
+
+.action-btn {
+  flex: 1 1 130px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.action-btn[hidden] {
+  display: none;
+}
+
+.action-tear {
+  border-style: dashed;
+  border-color: #9e9484;
+  background: var(--paper);
+}
+
+.action-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #faf7f0;
+}
+
+.action-primary:hover:not(:disabled) {
+  background: #3d3a35;
+  border-color: #3d3a35;
+}
+
+/* Session Strip */
+.session-strip {
+  width: 100%;
+  max-width: 24.5rem;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.session-strip[hidden] {
+  display: none;
+}
+
+.session-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.session-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.session-chip {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.session-chip.is-active {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.session-chip.is-proof.is-active {
+  border-color: var(--proof);
+  color: var(--proof-deep);
+}
+
+.text-danger-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text-danger-btn:hover:not(:disabled) {
+  background: transparent;
+  color: var(--accent-deep);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink);
+  color: #faf7f0;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 40;
+}
+
+html[dir="rtl"] .toast {
+  transform: translateX(50%) translateY(10px);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+html[dir="rtl"] .toast.is-visible {
+  transform: translateX(50%) translateY(0);
+}
+
+/* Help Dialog */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 22px 48px -18px rgba(24, 21, 18, 0.35);
+}
+
+dialog::backdrop {
+  background: rgba(38, 34, 29, 0.42);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+.help-share-bar {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.share-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #faf7f0;
+  font-weight: 600;
+  padding: 10px 14px;
+}
+
+.share-btn:hover:not(:disabled) {
+  background: #3d3a35;
+  border-color: #3d3a35;
+}
+
+.help-share-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.help-section {
+  margin-bottom: 16px;
+}
+
+.help-section h3 {
+  margin: 14px 0 6px;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.help-section p {
+  margin: 6px 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.help-pref-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  font-size: 0.94rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.help-muted {
+  font-size: 0.82rem !important;
+  color: var(--ink-muted) !important;
+}
+
+#offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--bg-desk);
+  border-color: var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-desk);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* Version history */
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  cursor: pointer;
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.current-version {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--bg-desk);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: var(--tap-min);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+#versions [hidden] {
+  display: none;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+
+.fatal-banner {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: 34rem;
+  background: var(--ink);
+  color: #faf7f0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 90;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.fatal-banner button {
+  background: #faf7f0;
+  color: var(--ink);
+  border: 0;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="title-group">
+        <h1 id="appTitle" data-text="appName">Off-Duty Slip</h1>
+        <span id="version" class="version-tag" dir="ltr">v001 · Beta <span class="author-by">by TaiOne</span></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="desk" id="workspace">
+      <section class="printer-panel" aria-label="Receipt printer controls">
+        <div class="printer-body">
+          <div class="mode-tabs" role="tablist" aria-label="Slip mode">
+            <button id="modeOffDuty" type="button" role="tab" aria-selected="true" class="mode-tab is-active" data-mode="off-duty">
+              <span class="tab-dot dot-red" aria-hidden="true"></span>
+              <span data-text="modeOffDuty">Off Duty</span>
+            </button>
+            <button id="modeProof" type="button" role="tab" aria-selected="false" class="mode-tab" data-mode="proof">
+              <span class="tab-dot dot-ink" aria-hidden="true"></span>
+              <span data-text="modeProof">Small Proofs</span>
+            </button>
+          </div>
+
+          <p id="modePrompt" class="mode-prompt" data-text="promptOffDuty">Write 1–3 things left undone or set aside today.</p>
+
+          <div class="paper-inputs" id="paperInputs">
+            <label class="slip-field" for="item1">
+              <span class="line-num" aria-hidden="true">01</span>
+              <input id="item1" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="e.g. skipped the evening workout">
+            </label>
+            <label class="slip-field" for="item2">
+              <span class="line-num" aria-hidden="true">02</span>
+              <input id="item2" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Optional">
+            </label>
+            <label class="slip-field" for="item3">
+              <span class="line-num" aria-hidden="true">03</span>
+              <input id="item3" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Optional">
+            </label>
+          </div>
+
+          <div class="action-dock">
+            <button id="stampBtn" type="button" class="stamp-trigger" aria-describedby="stampHint">
+              <svg class="stamp-progress-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring-track" cx="50" cy="50" r="46"></circle>
+                <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="46"></circle>
+              </svg>
+              <span class="stamp-seal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
+                  <path d="M8.5 9.5h7M8.5 14.5h4.5"></path>
+                </svg>
+              </span>
+              <span class="stamp-copy">
+                <strong id="stampLabel" data-text="holdToStamp">Hold to Stamp Off Duty</strong>
+                <span id="stampSub" data-text="holdSub">Hold briefly · press &amp; release gently</span>
+              </span>
+            </button>
+            <p id="stampHint" class="stamp-hint" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="printer-footer">
+            <label class="privacy-toggle" for="clearOnClose">
+              <input id="clearOnClose" type="checkbox">
+              <span data-text="clearOnCloseLabel">Clear on tab close</span>
+            </label>
+            <button id="soundToggle" type="button" class="subtle-toggle" aria-pressed="true">
+              <svg id="soundIconOn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+              </svg>
+              <svg id="soundIconOff" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <path d="M22 9l-6 6M16 9l6 6"></path>
+              </svg>
+              <span id="soundLabel" data-text="soundOn">Sound</span>
+            </button>
+          </div>
+        </div>
+        <p class="privacy-note" data-text="privacyNote">No streaks. Stored locally only. Never uploaded.</p>
+      </section>
+
+      <section class="tray-panel" aria-label="Printed thermal slip">
+        <div class="slot-bezel" aria-hidden="true">
+          <div class="slot-brand">
+            <span class="slot-led" id="slotLed"></span>
+            <span class="slot-text" dir="ltr">THERMAL · NO STREAK</span>
+          </div>
+          <div class="slot-mouth"></div>
+        </div>
+
+        <div class="paper-stage" id="paperStage">
+          <div id="emptyTray" class="empty-tray">
+            <div class="ghost-slip" aria-hidden="true">
+              <div class="ghost-line short"></div>
+              <div class="ghost-line"></div>
+              <div class="ghost-line mid"></div>
+            </div>
+            <p id="emptyTrayText" data-text="emptyTray">Your printed slip will feed out here.</p>
+          </div>
+
+          <article id="receiptWrapper" class="receipt-wrapper" hidden>
+            <div id="receiptPaper" class="receipt-paper" data-mode="off-duty">
+              <div class="receipt-edge receipt-edge-top" aria-hidden="true"></div>
+              <div class="receipt-body">
+                <header class="receipt-head">
+                  <span id="receiptKicker" class="receipt-kicker">OFF-DUTY SLIP</span>
+                  <div class="receipt-meta" dir="ltr">
+                    <time id="receiptDate"></time>
+                    <span id="receiptCode"></span>
+                  </div>
+                </header>
+                <div class="receipt-rule" aria-hidden="true"></div>
+                <ul id="receiptList" class="receipt-list"></ul>
+                <div class="receipt-rule" aria-hidden="true"></div>
+                <div class="receipt-bottom">
+                  <p id="receiptClosing" class="receipt-closing"></p>
+                  <div id="receiptStamp" class="ink-stamp" aria-label="Stamp">
+                    <span id="receiptStampText"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="receipt-edge receipt-edge-bottom" aria-hidden="true"></div>
+            </div>
+          </article>
+        </div>
+
+        <div id="slipActions" class="slip-actions" hidden>
+          <button id="tearBtn" type="button" class="action-btn action-tear">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h2M9 12h2M14 12h2M19 12h1"></path>
+              <path d="M6 6l12 12M6 18L18 6" opacity="0.45"></path>
+            </svg>
+            <span data-text="tearOff">Tear off slip</span>
+          </button>
+          <button id="savePngBtn" type="button" class="action-btn action-primary" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="M7 10l5 5 5-5"></path>
+              <path d="M4 19h16"></path>
+            </svg>
+            <span data-text="savePng">Save PNG</span>
+          </button>
+          <button id="newSlipBtn" type="button" class="action-btn" hidden>
+            <span data-text="writeAnother">New slip</span>
+          </button>
+        </div>
+
+        <div id="sessionStrip" class="session-strip" hidden>
+          <span class="session-label" data-text="sessionSlips">Slips from this visit</span>
+          <div id="sessionButtons" class="session-buttons" role="list"></div>
+          <button id="clearSessionBtn" type="button" class="text-danger-btn" data-text="clearAll">Clear</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-share-bar">
+      <button id="shareBtn" type="button" class="share-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
+        </svg>
+        <span data-text="shareApp">Share clean app link</span>
+      </button>
+      <p class="help-share-note" data-text="shareNote">Shares only the blank tool link—never your entries.</p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="guideHowTitle">How it works</h3>
+      <p data-text="guideOffDuty"></p>
+      <p data-text="guideProof"></p>
+      <p data-text="guidePrivacy"></p>
+    </div>
+
+    <div class="help-section">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="help-pref-row" for="prefClearOnClose">
+        <input id="prefClearOnClose" type="checkbox">
+        <span data-text="clearOnCloseLabel">Clear on tab close</span>
+      </label>
+      <label class="help-pref-row" for="prefSound">
+        <input id="prefSound" type="checkbox" checked>
+        <span data-text="prefSoundLabel">Paper feed &amp; tear sound</span>
+      </label>
+      <p class="help-muted" data-text="soundNote"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View TaiOne’s other apps ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=off-duty-slip&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appName": "Off-Duty Slip",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Off Duty",
+    "modeProof": "Small Proofs",
+    "promptOffDuty": "Write 1–3 things left undone or set aside today.",
+    "promptProof": "Write 1–3 small ordinary things you noticed or did today.",
+    "placeholderOffDuty1": "e.g. skipped the evening workout",
+    "placeholderProof1": "e.g. ate lunch on time",
+    "placeholderOptional": "Optional",
+    "holdToStamp": "Hold to Stamp Off Duty",
+    "holdSub": "Hold briefly · press & release gently",
+    "holdTooShort": "Hold a moment longer to press the stamp.",
+    "printProof": "Print Proof Slip",
+    "printProofSub": "One press · dated stub, no streaks",
+    "needOneItem": "Write at least one line before printing.",
+    "emptyTray": "Your printed slip will feed out here.",
+    "receiptKickerOffDuty": "OFF-DUTY SLIP",
+    "receiptKickerProof": "SMALL PROOFS",
+    "stampOffDuty": "OFF DUTY",
+    "stampProof": "NOTED",
+    "closingOffDuty": "That’s enough for today.",
+    "closingProof": "Kept gently for today.",
+    "tearOff": "Tear off slip",
+    "savePng": "Save PNG",
+    "writeAnother": "New slip",
+    "sessionSlips": "This visit",
+    "clearAll": "Clear",
+    "clearOnCloseLabel": "Clear on tab close",
+    "soundOn": "Sound",
+    "soundOff": "Muted",
+    "prefSoundLabel": "Paper feed & tear sound",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "No streaks. Stored locally only. Never uploaded.",
+    "shareApp": "Share clean app link",
+    "shareNote": "Shares only the blank tool link—never your entries.",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Could not share link.",
+    "pngSaved": "PNG saved.",
+    "pngFailed": "Could not export PNG.",
+    "clearedNotice": "Slips cleared.",
+    "guideHowTitle": "How it works",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Preferences",
+    "moreApps": "View TaiOne’s other apps ↗",
+    "fatalText": "Something unexpected happened.",
+    "fatalReset": "Reload"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appName": "今日免責單",
+    "metaDescription": "復古凸版熱感應小票機：寫下今天放棄或沒做到的事蓋上免責印章，或留存微不足道的小證據。不計算連續天數，零上傳、離線可用。",
+    "modeOffDuty": "今日免責",
+    "modeProof": "今日小證據",
+    "promptOffDuty": "寫下 1～3 件今天放棄或沒做到的事。",
+    "promptProof": "記下 1～3 件微不足道的小事，例如準時吃了飯。",
+    "placeholderOffDuty1": "例如：今天沒去運動",
+    "placeholderProof1": "例如：準時吃了飯",
+    "placeholderOptional": "選填",
+    "holdToStamp": "長按蓋上今日免責",
+    "holdSub": "按住約半秒，伴隨走紙吐出紙條",
+    "holdTooShort": "再按久一點點，讓印章落下去。",
+    "printProof": "印出小證據票根",
+    "printProofSub": "輕按印出帶日期編號的鋸齒票根",
+    "needOneItem": "至少先寫下一件再印出。",
+    "emptyTray": "印好的小票會從這裡吐出來。",
+    "receiptKickerOffDuty": "今日免責單",
+    "receiptKickerProof": "今日小證據",
+    "stampOffDuty": "今日免責",
+    "stampProof": "已留存",
+    "closingOffDuty": "今天就到這裡",
+    "closingProof": "已記下今日小證據。",
+    "tearOff": "撕下紙條",
+    "savePng": "存成 PNG",
+    "writeAnother": "再寫一張",
+    "sessionSlips": "本次紙條",
+    "clearAll": "清空",
+    "clearOnCloseLabel": "關頁自動清空",
+    "soundOn": "音效開",
+    "soundOff": "已靜音",
+    "prefSoundLabel": "走紙與撕紙音效",
+    "soundNote": "僅在蓋章、走紙與撕紙當下合成微弱音效，不使用無聲音訊防休眠；手機靜音模式可能無聲。",
+    "privacyNote": "不計算連續天數。資料僅存本機，絕不上傳。",
+    "shareApp": "分享空白小票機連結",
+    "shareNote": "只分享這個工具網址，不會包含你寫的任何內容。",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享連結。",
+    "pngSaved": "已存成 PNG。",
+    "pngFailed": "匯出 PNG 失敗。",
+    "clearedNotice": "已清空紙條。",
+    "guideHowTitle": "使用方式",
+    "guideOffDuty": "今日免責：寫下 1～3 件今天放棄或沒做到的事，長按朱紅印章，伴隨走紙吐出「今天就到這裡」。",
+    "guideProof": "今日小證據：記下 1～3 件微不足道的小事（如準時吃了飯），印出帶日期編號的鋸齒票根。絕不計算連續天數。",
+    "guidePrivacy": "隱私與保存：所有內容僅留在本機瀏覽器；開啟「關頁自動清空」後，內容只暫存當下畫面，關頁即清除。",
+    "prefsTitle": "偏好設定",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "fatalText": "發生未預期的錯誤。",
+    "fatalReset": "重新載入"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appName": "今日免责单",
+    "metaDescription": "复古凸版热敏小票机：写下今天放弃或没做到的事盖上免责印章，或留存微不足道的小证据。不计算连续天数，零上传、离线可用。",
+    "modeOffDuty": "今日免责",
+    "modeProof": "今日小证据",
+    "promptOffDuty": "写下 1～3 件今天放弃或没做到的事。",
+    "promptProof": "记下 1～3 件微不足道的小事，例如准时吃了饭。",
+    "placeholderOffDuty1": "例如：今天没去运动",
+    "placeholderProof1": "例如：准时吃了饭",
+    "placeholderOptional": "选填",
+    "holdToStamp": "长按盖上今日免责",
+    "holdSub": "按住约半秒，伴随走纸吐出纸条",
+    "holdTooShort": "再按久一点，让印章落下去。",
+    "printProof": "印出小证据票根",
+    "printProofSub": "轻按印出带日期编号的锯齿票根",
+    "needOneItem": "至少先写下一件再印出。",
+    "emptyTray": "印好的小票会从这里吐出来。",
+    "receiptKickerOffDuty": "今日免责单",
+    "receiptKickerProof": "今日小证据",
+    "stampOffDuty": "今日免责",
+    "stampProof": "已留存",
+    "closingOffDuty": "今天就到这里",
+    "closingProof": "已记下今日小证据。",
+    "tearOff": "撕下纸条",
+    "savePng": "存成 PNG",
+    "writeAnother": "再写一张",
+    "sessionSlips": "本次纸条",
+    "clearAll": "清空",
+    "clearOnCloseLabel": "关页自动清空",
+    "soundOn": "音效开",
+    "soundOff": "已静音",
+    "prefSoundLabel": "走纸与撕纸音效",
+    "soundNote": "仅在盖章、走纸与撕纸时合成细微音效；手机静音模式可能无声。",
+    "privacyNote": "不计算连续天数。数据仅存本地，绝不上传。",
+    "shareApp": "分享空白小票机链接",
+    "shareNote": "只分享工具网址，不包含你写下的任何内容。",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享链接。",
+    "pngSaved": "已保存 PNG。",
+    "pngFailed": "导出 PNG 失败。",
+    "clearedNotice": "已清空纸条。",
+    "guideHowTitle": "使用方式",
+    "guideOffDuty": "今日免责：写下 1～3 件今天放弃或没做到的事，长按朱红印章，吐出“今天就到这里”。",
+    "guideProof": "今日小证据：记下 1～3 件微不足道的小事，印出带日期编号的锯齿票根。不计算连续天数。",
+    "guidePrivacy": "隐私与保存：内容仅留本地浏览器；开启“关页自动清空”后，关页即清除。",
+    "prefsTitle": "偏好设置",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "fatalText": "发生了意外错误。",
+    "fatalReset": "重新加载"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appName": "今日のお休み票",
+    "metaDescription": "できなかったことを手放す感熱レシート機。連続日数の記録なし、アップロードなし、オフライン対応。",
+    "modeOffDuty": "今日のお休み",
+    "modeProof": "小さな記録",
+    "promptOffDuty": "今日あきらめたこと・できなかったことを1〜3件。",
+    "promptProof": "今日できたささいなことを1〜3件（例：時間どおりに食べた）。",
+    "placeholderOffDuty1": "例：夕方の運動を見送った",
+    "placeholderProof1": "例：ちゃんとごはんを食べた",
+    "placeholderOptional": "任意",
+    "holdToStamp": "長押しで免除印を押す",
+    "holdSub": "少し長押しして紙を出します",
+    "holdTooShort": "もう少し長く押してください。",
+    "printProof": "控えを印刷",
+    "printProofSub": "日付と番号入りの小さな控え",
+    "needOneItem": "少なくとも1つ入力してください。",
+    "emptyTray": "印刷された紙がここから出てきます。",
+    "receiptKickerOffDuty": "今日のお休み票",
+    "receiptKickerProof": "小さな記録",
+    "stampOffDuty": "本日免除",
+    "stampProof": "記録済",
+    "closingOffDuty": "今日はここまで。",
+    "closingProof": "今日の小さな記録を残しました。",
+    "tearOff": "紙を切り取る",
+    "savePng": "PNGを保存",
+    "writeAnother": "新しく書く",
+    "sessionSlips": "今回の控え",
+    "clearAll": "消去",
+    "clearOnCloseLabel": "閉じたら消去",
+    "soundOn": "音オン",
+    "soundOff": "消音",
+    "prefSoundLabel": "紙送りと切り取り音",
+    "soundNote": "操作時のみ合成音を鳴らします。マナーモードでは鳴らないことがあります。",
+    "privacyNote": "連続日数は数えません。端末内のみ保存・送信なし。",
+    "shareApp": "空のアプリURLを共有",
+    "shareNote": "入力内容は一切共有されません。",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "共有できませんでした。",
+    "pngSaved": "PNGを保存しました。",
+    "pngFailed": "PNGを作成できませんでした。",
+    "clearedNotice": "控えを消去しました。",
+    "guideHowTitle": "使い方",
+    "guideOffDuty": "今日のお休み：1〜3件書いて長押しで印を押すと、「今日はここまで。」の紙が出ます。",
+    "guideProof": "小さな記録：ささいな出来事を日付と番号付きの控えに残します。連続日数は記録しません。",
+    "guidePrivacy": "プライバシー：すべて端末内に保存。「閉じたら消去」をオンにするとページを閉じた時に消えます。",
+    "prefsTitle": "設定",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "fatalText": "予期しないエラーが発生しました。",
+    "fatalReset": "再読み込み"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appName": "오늘의 면제표",
+    "metaDescription": "오늘 놓아준 일이나 사소한 기록을 뽑는 감열 영수증기. 연속 기록 없음, 업로드 없음, 오프라인 지원.",
+    "modeOffDuty": "오늘 면제",
+    "modeProof": "작은 증거",
+    "promptOffDuty": "오늘 포기하거나 못 한 일 1~3가지를 적어 보세요.",
+    "promptProof": "제때 밥을 먹은 것 같은 사소한 일 1~3가지를 적어 보세요.",
+    "placeholderOffDuty1": "예: 저녁 운동을 쉬었다",
+    "placeholderProof1": "예: 제때 밥을 먹었다",
+    "placeholderOptional": "선택",
+    "holdToStamp": "길게 눌러 면제 도장 찍기",
+    "holdSub": "잠시 길게 누르면 영수증이 나옵니다",
+    "holdTooShort": "조금만 더 길게 눌러 주세요.",
+    "printProof": "작은 증거 출력",
+    "printProofSub": "날짜와 번호가 찍힌 영수증",
+    "needOneItem": "최소 한 줄을 적어 주세요.",
+    "emptyTray": "출력된 영수증이 이곳으로 나옵니다.",
+    "receiptKickerOffDuty": "오늘의 면제표",
+    "receiptKickerProof": "작은 증거",
+    "stampOffDuty": "오늘 면제",
+    "stampProof": "보관됨",
+    "closingOffDuty": "오늘은 여기까지.",
+    "closingProof": "오늘의 작은 기록을 남겼습니다.",
+    "tearOff": "영수증 뜯기",
+    "savePng": "PNG 저장",
+    "writeAnother": "새로 쓰기",
+    "sessionSlips": "이번 방문",
+    "clearAll": "비우기",
+    "clearOnCloseLabel": "탭 닫을 때 비우기",
+    "soundOn": "소리 켜짐",
+    "soundOff": "음소거",
+    "prefSoundLabel": "용지 출력 및 뜯는 소리",
+    "soundNote": "조작할 때만 짧은 합성음을 재생합니다. 무음 모드에서는 들리지 않을 수 있습니다.",
+    "privacyNote": "연속 일수 없음. 기기 내에만 저장되며 전송하지 않습니다.",
+    "shareApp": "빈 앱 링크 공유",
+    "shareNote": "작성한 내용은 공유되지 않습니다.",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "공유할 수 없습니다.",
+    "pngSaved": "PNG를 저장했습니다.",
+    "pngFailed": "PNG 내보내기 실패.",
+    "clearedNotice": "영수증을 비웠습니다.",
+    "guideHowTitle": "사용법",
+    "guideOffDuty": "오늘 면제: 못 한 일 1~3가지를 적고 도장을 길게 누르면 “오늘은 여기까지.”가 인쇄됩니다.",
+    "guideProof": "작은 증거: 사소한 일을 날짜·번호가 붙은 영수증으로 남깁니다. 연속 일수를 세지 않습니다.",
+    "guidePrivacy": "개인정보: 모두 기기에만 저장되며 ‘탭 닫을 때 비우기’를 켜면 닫을 때 삭제됩니다.",
+    "prefsTitle": "설정",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "fatalText": "예기치 않은 오류가 발생했습니다.",
+    "fatalReset": "새로고침"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appName": "Vale de descanso",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Descanso",
+    "modeProof": "Pequeñas pruebas",
+    "promptOffDuty": "Anota 1–3 cosas que hoy dejaste sin hacer.",
+    "promptProof": "Anota 1–3 detalles sencillos de hoy.",
+    "placeholderOffDuty1": "ej. salté el ejercicio",
+    "placeholderProof1": "ej. comí a tiempo",
+    "placeholderOptional": "Opcional",
+    "holdToStamp": "Mantén para sellar",
+    "holdSub": "Mantén pulsado para imprimir",
+    "holdTooShort": "Mantén un poco más.",
+    "printProof": "Imprimir talón",
+    "printProofSub": "Con fecha y código, sin rachas",
+    "needOneItem": "Escribe al menos una línea.",
+    "emptyTray": "El comprobante saldrá por aquí.",
+    "receiptKickerOffDuty": "VALE DE DESCANSO",
+    "receiptKickerProof": "PEQUEÑA PRUEBA",
+    "stampOffDuty": "DESCANSO",
+    "stampProof": "GUARDADO",
+    "closingOffDuty": "Con esto basta por hoy.",
+    "closingProof": "Guardado para hoy.",
+    "tearOff": "Cortar papel",
+    "savePng": "Guardar PNG",
+    "writeAnother": "Nuevo vale",
+    "sessionSlips": "Esta visita",
+    "clearAll": "Limpiar",
+    "clearOnCloseLabel": "Borrar al cerrar pestaña",
+    "soundOn": "Sonido",
+    "soundOff": "Silencio",
+    "prefSoundLabel": "Sonido de papel y corte",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Sin rachas. Solo en tu dispositivo. Sin subidas.",
+    "shareApp": "Compartir enlace limpio",
+    "shareNote": "Solo comparte la herramienta vacía.",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir.",
+    "pngSaved": "PNG guardado.",
+    "pngFailed": "Error al exportar PNG.",
+    "clearedNotice": "Vales borrados.",
+    "guideHowTitle": "Cómo funciona",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Preferencias",
+    "moreApps": "Ver otras apps de TaiOne ↗",
+    "fatalText": "Ocurrió un error inesperado.",
+    "fatalReset": "Recargar"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appName": "Recibo de pausa",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Pausa de hoje",
+    "modeProof": "Pequenas provas",
+    "promptOffDuty": "Escreva 1–3 coisas que você deixou de lado hoje.",
+    "promptProof": "Anote 1–3 pequenos atos de hoje.",
+    "placeholderOffDuty1": "ex.: pulei o treino",
+    "placeholderProof1": "ex.: almocei no horário",
+    "placeholderOptional": "Opcional",
+    "holdToStamp": "Segure para carimbar",
+    "holdSub": "Pressione brevemente para imprimir",
+    "holdTooShort": "Segure só mais um pouco.",
+    "printProof": "Imprimir canhoto",
+    "printProofSub": "Com data e código, sem sequências",
+    "needOneItem": "Escreva pelo menos um item.",
+    "emptyTray": "Seu recibo aparecerá aqui.",
+    "receiptKickerOffDuty": "RECIBO DE PAUSA",
+    "receiptKickerProof": "PEQUENA PROVA",
+    "stampOffDuty": "PAUSA",
+    "stampProof": "ANOTADO",
+    "closingOffDuty": "Por hoje é o suficiente.",
+    "closingProof": "Guardado com leveza hoje.",
+    "tearOff": "Destacar papel",
+    "savePng": "Salvar PNG",
+    "writeAnother": "Novo recibo",
+    "sessionSlips": "Nesta visita",
+    "clearAll": "Limpar",
+    "clearOnCloseLabel": "Limpar ao fechar aba",
+    "soundOn": "Som",
+    "soundOff": "Mudo",
+    "prefSoundLabel": "Som de papel e rasgo",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Sem sequências. Apenas local. Nunca enviado.",
+    "shareApp": "Compartilhar link limpo",
+    "shareNote": "Compartilha apenas o link vazio.",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Falha ao compartilhar.",
+    "pngSaved": "PNG salvo.",
+    "pngFailed": "Erro ao exportar PNG.",
+    "clearedNotice": "Recibos limpos.",
+    "guideHowTitle": "Como funciona",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Preferências",
+    "moreApps": "Ver outros apps de TaiOne ↗",
+    "fatalText": "Algo inesperado aconteceu.",
+    "fatalReset": "Recarregar"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appName": "Bon de pause",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Pause",
+    "modeProof": "Petites preuves",
+    "promptOffDuty": "Notez 1 à 3 choses laissées de côté aujourd’hui.",
+    "promptProof": "Notez 1 à 3 petits gestes du jour.",
+    "placeholderOffDuty1": "ex. sport reporté",
+    "placeholderProof1": "ex. mangé à l’heure",
+    "placeholderOptional": "Facultatif",
+    "holdToStamp": "Maintenir pour tamponner",
+    "holdSub": "Appui long pour sortir le bon",
+    "holdTooShort": "Maintenez un instant de plus.",
+    "printProof": "Imprimer le talon",
+    "printProofSub": "Daté et numéroté, sans série",
+    "needOneItem": "Écrivez au moins une ligne.",
+    "emptyTray": "Votre bon sortira ici.",
+    "receiptKickerOffDuty": "BON DE PAUSE",
+    "receiptKickerProof": "PETITE PREUVE",
+    "stampOffDuty": "REPOS",
+    "stampProof": "NOTÉ",
+    "closingOffDuty": "Cela suffit pour aujourd’hui.",
+    "closingProof": "Noté pour aujourd’hui.",
+    "tearOff": "Détacher le bon",
+    "savePng": "Enregistrer PNG",
+    "writeAnother": "Nouveau bon",
+    "sessionSlips": "Cette visite",
+    "clearAll": "Effacer",
+    "clearOnCloseLabel": "Effacer à la fermeture",
+    "soundOn": "Son",
+    "soundOff": "Muet",
+    "prefSoundLabel": "Bruit papier et déchirure",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Aucune série. Local uniquement. Jamais envoyé.",
+    "shareApp": "Partager le lien vierge",
+    "shareNote": "Partage uniquement l’outil vide.",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Partage impossible.",
+    "pngSaved": "PNG enregistré.",
+    "pngFailed": "Échec de l’export PNG.",
+    "clearedNotice": "Bons effacés.",
+    "guideHowTitle": "Mode d’emploi",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Préférences",
+    "moreApps": "Voir les autres applis de TaiOne ↗",
+    "fatalText": "Une erreur inattendue est survenue.",
+    "fatalReset": "Recharger"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appName": "Auszeit-Bon",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Auszeit",
+    "modeProof": "Kleine Belege",
+    "promptOffDuty": "1–3 Dinge, die heute liegen geblieben sind.",
+    "promptProof": "1–3 kleine Dinge, die heute geklappt haben.",
+    "placeholderOffDuty1": "z. B. Sport ausgelassen",
+    "placeholderProof1": "z. B. pünktlich gegessen",
+    "placeholderOptional": "Optional",
+    "holdToStamp": "Gedrückt halten & stempeln",
+    "holdSub": "Kurz halten für den Bon",
+    "holdTooShort": "Etwas länger gedrückt halten.",
+    "printProof": "Beleg drucken",
+    "printProofSub": "Mit Datum, ohne Serie",
+    "needOneItem": "Mindestens eine Zeile ausfüllen.",
+    "emptyTray": "Hier erscheint dein Beleg.",
+    "receiptKickerOffDuty": "AUSZEIT-BON",
+    "receiptKickerProof": "KLEINER BELEG",
+    "stampOffDuty": "FREI",
+    "stampProof": "NOTIERT",
+    "closingOffDuty": "Für heute reicht es.",
+    "closingProof": "Für heute festgehalten.",
+    "tearOff": "Bon abreißen",
+    "savePng": "PNG speichern",
+    "writeAnother": "Neuer Bon",
+    "sessionSlips": "Dieser Besuch",
+    "clearAll": "Leeren",
+    "clearOnCloseLabel": "Beim Schließen löschen",
+    "soundOn": "Ton",
+    "soundOff": "Stumm",
+    "prefSoundLabel": "Papier- & Abreißgeräusch",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Keine Serien. Nur lokal. Kein Upload.",
+    "shareApp": "Leeren Link teilen",
+    "shareNote": "Teilt nur die leere App.",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Teilen fehlgeschlagen.",
+    "pngSaved": "PNG gespeichert.",
+    "pngFailed": "PNG-Export fehlgeschlagen.",
+    "clearedNotice": "Belege geleert.",
+    "guideHowTitle": "Bedienung",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Einstellungen",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "fatalText": "Unerwarteter Fehler.",
+    "fatalReset": "Neu laden"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appName": "Scontrino pausa",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Pausa",
+    "modeProof": "Piccole prove",
+    "promptOffDuty": "Scrivi 1–3 cose lasciate indietro oggi.",
+    "promptProof": "Scrivi 1–3 piccoli gesti di oggi.",
+    "placeholderOffDuty1": "es. saltato la corsa",
+    "placeholderProof1": "es. mangiato puntuale",
+    "placeholderOptional": "Facoltativo",
+    "holdToStamp": "Tieni premuto per timbrare",
+    "holdSub": "Premi brevemente per stampare",
+    "holdTooShort": "Tieni premuto ancora un attimo.",
+    "printProof": "Stampa ricevuta",
+    "printProofSub": "Con data e numero, nessuna serie",
+    "needOneItem": "Scrivi almeno una riga.",
+    "emptyTray": "La ricevuta uscirà qui.",
+    "receiptKickerOffDuty": "SCONTRINO PAUSA",
+    "receiptKickerProof": "PICCOLA PROVA",
+    "stampOffDuty": "PAUSA",
+    "stampProof": "ANNOTATO",
+    "closingOffDuty": "Per oggi basta così.",
+    "closingProof": "Conservato per oggi.",
+    "tearOff": "Strappa ricevuta",
+    "savePng": "Salva PNG",
+    "writeAnother": "Nuova ricevuta",
+    "sessionSlips": "Questa visita",
+    "clearAll": "Cancella",
+    "clearOnCloseLabel": "Cancella alla chiusura",
+    "soundOn": "Audio",
+    "soundOff": "Muto",
+    "prefSoundLabel": "Suono carta e strappo",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Nessuna serie. Solo locale. Mai inviato.",
+    "shareApp": "Condividi link vuoto",
+    "shareNote": "Condivide solo lo strumento vuoto.",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Condivisione non riuscita.",
+    "pngSaved": "PNG salvato.",
+    "pngFailed": "Esportazione PNG fallita.",
+    "clearedNotice": "Ricevute cancellate.",
+    "guideHowTitle": "Come funziona",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Preferenze",
+    "moreApps": "Altre app di TaiOne ↗",
+    "fatalText": "Si è verificato un errore imprevisto.",
+    "fatalReset": "Ricarica"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appName": "Чек на передышку",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Передышка",
+    "modeProof": "Малые факты",
+    "promptOffDuty": "Запишите 1–3 дела, которые сегодня отложили.",
+    "promptProof": "Запишите 1–3 простые вещи за сегодня.",
+    "placeholderOffDuty1": "напр., пропустил тренировку",
+    "placeholderProof1": "напр., пообедал вовремя",
+    "placeholderOptional": "Необязательно",
+    "holdToStamp": "Удерживайте для штампа",
+    "holdSub": "Короткое удержание напечатает чек",
+    "holdTooShort": "Удерживайте чуть дольше.",
+    "printProof": "Напечатать корешок",
+    "printProofSub": "Дата и номер, без серий",
+    "needOneItem": "Напишите хотя бы одну строку.",
+    "emptyTray": "Напечатанный чек выйдет здесь.",
+    "receiptKickerOffDuty": "ЧЕК НА ПЕРЕДЫШКУ",
+    "receiptKickerProof": "МАЛЫЙ ФАКТ",
+    "stampOffDuty": "ОТДЫХ",
+    "stampProof": "ЗАПИСАНО",
+    "closingOffDuty": "На сегодня достаточно.",
+    "closingProof": "Сохранено за сегодня.",
+    "tearOff": "Оторвать чек",
+    "savePng": "Сохранить PNG",
+    "writeAnother": "Новый чек",
+    "sessionSlips": "За этот визит",
+    "clearAll": "Очистить",
+    "clearOnCloseLabel": "Очищать при закрытии",
+    "soundOn": "Звук",
+    "soundOff": "Без звука",
+    "prefSoundLabel": "Звук бумаги и отрыва",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Без серий. Только локально. Без отправки.",
+    "shareApp": "Поделиться пустой ссылкой",
+    "shareNote": "Передаётся только ссылка на инструмент.",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось поделиться.",
+    "pngSaved": "PNG сохранён.",
+    "pngFailed": "Не удалось сохранить PNG.",
+    "clearedNotice": "Чеки очищены.",
+    "guideHowTitle": "Как пользоваться",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Настройки",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "fatalText": "Произошла непредвиденная ошибка.",
+    "fatalReset": "Перезагрузить"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appName": "Mola Fişi",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Paydos",
+    "modeProof": "Küçük kanıtlar",
+    "promptOffDuty": "Bugün bıraktığınız 1–3 şeyi yazın.",
+    "promptProof": "Bugün yaptığınız 1–3 küçük şeyi yazın.",
+    "placeholderOffDuty1": "örn. sporu atladım",
+    "placeholderProof1": "örn. zamanında yemek yedim",
+    "placeholderOptional": "İsteğe bağlı",
+    "holdToStamp": "Mühürlemek için basılı tut",
+    "holdSub": "Kısa basılı tutarak fiş çıkar",
+    "holdTooShort": "Biraz daha basılı tutun.",
+    "printProof": "Fişi yazdır",
+    "printProofSub": "Tarihli, serisiz",
+    "needOneItem": "En az bir satır yazın.",
+    "emptyTray": "Fişiniz buradan çıkacak.",
+    "receiptKickerOffDuty": "MOLA FİŞİ",
+    "receiptKickerProof": "KÜÇÜK KANIT",
+    "stampOffDuty": "PAYDOS",
+    "stampProof": "NOT EDİLDİ",
+    "closingOffDuty": "Bugünlük bu kadar.",
+    "closingProof": "Bugün için saklandı.",
+    "tearOff": "Fişi kopar",
+    "savePng": "PNG kaydet",
+    "writeAnother": "Yeni fiş",
+    "sessionSlips": "Bu ziyaret",
+    "clearAll": "Temizle",
+    "clearOnCloseLabel": "Kapatınca temizle",
+    "soundOn": "Ses",
+    "soundOff": "Sessiz",
+    "prefSoundLabel": "Kağıt ve koparma sesi",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Seri sayılmaz. Yalnızca cihazda tutulur.",
+    "shareApp": "Boş bağlantıyı paylaş",
+    "shareNote": "Yalnızca boş uygulama bağlantısı paylaşılır.",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Paylaşılamadı.",
+    "pngSaved": "PNG kaydedildi.",
+    "pngFailed": "PNG oluşturulamadı.",
+    "clearedNotice": "Fişler temizlendi.",
+    "guideHowTitle": "Nasıl çalışır",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Tercihler",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "fatalText": "Beklenmeyen bir hata oluştu.",
+    "fatalReset": "Yenile"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appName": "إيصال استراحة",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "استراحة اليوم",
+    "modeProof": "إثباتات صغيرة",
+    "promptOffDuty": "اكتب 1 إلى 3 أمور تركتها اليوم.",
+    "promptProof": "اكتب 1 إلى 3 تفاصيل صغيرة من يومك.",
+    "placeholderOffDuty1": "مثال: فاتني التمرين",
+    "placeholderProof1": "مثال: تناولت الطعام بوقته",
+    "placeholderOptional": "اختياري",
+    "holdToStamp": "اضغط مطولًا للختم",
+    "holdSub": "اضغط لحظة لإخراج الإيصال",
+    "holdTooShort": "اضغط لمدة أطول قليلًا.",
+    "printProof": "اطبع الإيصال",
+    "printProofSub": "بتاريخ ورقم دون سلاسل",
+    "needOneItem": "اكتب سطرًا واحدًا على الأقل.",
+    "emptyTray": "سيخرج الإيصال المطبوع من هنا.",
+    "receiptKickerOffDuty": "إيصال استراحة",
+    "receiptKickerProof": "إثبات صغير",
+    "stampOffDuty": "انتهى اليوم",
+    "stampProof": "مُدوّن",
+    "closingOffDuty": "يكفي هذا لليوم.",
+    "closingProof": "تم الحفظ لليوم.",
+    "tearOff": "اقطع الإيصال",
+    "savePng": "حفظ PNG",
+    "writeAnother": "إيصال جديد",
+    "sessionSlips": "هذه الزيارة",
+    "clearAll": "مسح",
+    "clearOnCloseLabel": "مسح عند إغلاق التبويب",
+    "soundOn": "الصوت",
+    "soundOff": "مكتوم",
+    "prefSoundLabel": "صوت الورق والقطع",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "بلا سلاسل متتالية. محلي فقط ولا يُرفع أبدًا.",
+    "shareApp": "مشاركة رابط فارغ",
+    "shareNote": "تشارك رابط الأداة فقط دون أي محتوى.",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذرت المشاركة.",
+    "pngSaved": "تم حفظ PNG.",
+    "pngFailed": "فشل تصدير PNG.",
+    "clearedNotice": "تم مسح الإيصالات.",
+    "guideHowTitle": "طريقة الاستخدام",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "التفضيلات",
+    "moreApps": "تطبيقات TaiOne الأخرى ↗",
+    "fatalText": "حدث خطأ غير متوقع.",
+    "fatalReset": "إعادة تحميل"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appName": "छुट्टी की पर्ची",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "आज की छुट्टी",
+    "modeProof": "छोटे प्रमाण",
+    "promptOffDuty": "आज छोड़े गए 1–3 काम लिखें।",
+    "promptProof": "आज की 1–3 साधारण बातें लिखें।",
+    "placeholderOffDuty1": "जैसे: कसरत छोड़ दी",
+    "placeholderProof1": "जैसे: समय पर खाना खाया",
+    "placeholderOptional": "वैकल्पिक",
+    "holdToStamp": "मुहर के लिए दबाए रखें",
+    "holdSub": "पर्ची निकालने को थोड़ा दबाएं",
+    "holdTooShort": "थोड़ा और दबाए रखें।",
+    "printProof": "पर्ची प्रिंट करें",
+    "printProofSub": "तारीख और नंबर, बिना स्ट्रीक",
+    "needOneItem": "कम से कम एक पंक्ति लिखें।",
+    "emptyTray": "प्रिंट की गई पर्ची यहाँ से निकलेगी।",
+    "receiptKickerOffDuty": "छुट्टी की पर्ची",
+    "receiptKickerProof": "छोटा प्रमाण",
+    "stampOffDuty": "आज बंद",
+    "stampProof": "दर्ज",
+    "closingOffDuty": "आज के लिए इतना ही।",
+    "closingProof": "आज के लिए सहेजा गया।",
+    "tearOff": "पर्ची फाड़ें",
+    "savePng": "PNG सहेजें",
+    "writeAnother": "नई पर्ची",
+    "sessionSlips": "इस बार",
+    "clearAll": "साफ़ करें",
+    "clearOnCloseLabel": "टैब बंद होने पर साफ़",
+    "soundOn": "आवाज़",
+    "soundOff": "मूक",
+    "prefSoundLabel": "कागज़ और फाड़ने की आवाज़",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "कोई स्ट्रीक नहीं। केवल डिवाइस में। कोई अपलोड नहीं।",
+    "shareApp": "खाली लिंक साझा करें",
+    "shareNote": "केवल टूल का लिंक साझा होता है।",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareFailed": "साझा नहीं हो सका।",
+    "pngSaved": "PNG सहेजा गया।",
+    "pngFailed": "PNG निर्यात विफल।",
+    "clearedNotice": "पर्चियाँ साफ़ हुईं।",
+    "guideHowTitle": "उपयोग कैसे करें",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "पसंद",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "fatalText": "कोई अप्रत्याशित त्रुटि हुई।",
+    "fatalReset": "पुनः लोड करें"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appName": "বিরতির রসিদ",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "আজকের বিরতি",
+    "modeProof": "ছোট প্রমাণ",
+    "promptOffDuty": "আজ বাদ দেওয়া ১–৩টি কাজ লিখুন।",
+    "promptProof": "আজকের ১–৩টি সাধারণ কাজ লিখুন।",
+    "placeholderOffDuty1": "যেমন: ব্যায়াম করা হয়নি",
+    "placeholderProof1": "যেমন: সময়মতো খেয়েছি",
+    "placeholderOptional": "ঐচ্ছিক",
+    "holdToStamp": "সিল দিতে চেপে ধরুন",
+    "holdSub": "রসিদ বের করতে কিছুক্ষণ চাপুন",
+    "holdTooShort": "আরও একটু চেপে ধরুন।",
+    "printProof": "রসিদ প্রিন্ট করুন",
+    "printProofSub": "তারিখ ও নম্বরসহ, স্ট্রিক নেই",
+    "needOneItem": "অন্তত একটি লাইন লিখুন।",
+    "emptyTray": "আপনার রসিদ এখান থেকে বের হবে।",
+    "receiptKickerOffDuty": "বিরতির রসিদ",
+    "receiptKickerProof": "ছোট প্রমাণ",
+    "stampOffDuty": "আজ ছুটি",
+    "stampProof": "নথিভুক্ত",
+    "closingOffDuty": "আজকের মতো এটুকুই।",
+    "closingProof": "আজকের জন্য রাখা হলো।",
+    "tearOff": "রসিদ ছিঁড়ে নিন",
+    "savePng": "PNG সংরক্ষণ",
+    "writeAnother": "নতুন রসিদ",
+    "sessionSlips": "এই বার",
+    "clearAll": "মুছুন",
+    "clearOnCloseLabel": "ট্যাব বন্ধে মুছুন",
+    "soundOn": "শব্দ",
+    "soundOff": "নীরব",
+    "prefSoundLabel": "কাগজ ও ছেঁড়ার শব্দ",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "কোনো স্ট্রিক নেই। কেবল স্থানীয়। আপলোড হয় না।",
+    "shareApp": "খালি লিংক শেয়ার করুন",
+    "shareNote": "শুধু খালি অ্যাপের লিংক শেয়ার হয়।",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareFailed": "শেয়ার করা যায়নি।",
+    "pngSaved": "PNG সংরক্ষিত হয়েছে।",
+    "pngFailed": "PNG তৈরি করা যায়নি।",
+    "clearedNotice": "রসিদ মুছে ফেলা হয়েছে।",
+    "guideHowTitle": "ব্যবহারবিধি",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "পছন্দ",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "fatalText": "অপ্রত্যাশিত ত্রুটি ঘটেছে।",
+    "fatalReset": "পুনরায় লোড"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appName": "Struk Jeda",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Selesai dulu",
+    "modeProof": "Bukti kecil",
+    "promptOffDuty": "Tulis 1–3 hal yang tertunda hari ini.",
+    "promptProof": "Tulis 1–3 hal sederhana hari ini.",
+    "placeholderOffDuty1": "mis. melewatkan olahraga",
+    "placeholderProof1": "mis. makan tepat waktu",
+    "placeholderOptional": "Opsional",
+    "holdToStamp": "Tahan untuk cap",
+    "holdSub": "Tahan sebentar untuk cetak",
+    "holdTooShort": "Tahan sedikit lebih lama.",
+    "printProof": "Cetak struk",
+    "printProofSub": "Bertanggal, tanpa hitungan streak",
+    "needOneItem": "Tulis minimal satu baris.",
+    "emptyTray": "Struk akan keluar di sini.",
+    "receiptKickerOffDuty": "STRUK JEDA",
+    "receiptKickerProof": "BUKTI KECIL",
+    "stampOffDuty": "JEDA",
+    "stampProof": "TERCATAT",
+    "closingOffDuty": "Cukup sampai sini hari ini.",
+    "closingProof": "Disimpan untuk hari ini.",
+    "tearOff": "Sobek struk",
+    "savePng": "Simpan PNG",
+    "writeAnother": "Struk baru",
+    "sessionSlips": "Kunjungan ini",
+    "clearAll": "Hapus",
+    "clearOnCloseLabel": "Hapus saat tab ditutup",
+    "soundOn": "Suara",
+    "soundOff": "Bisu",
+    "prefSoundLabel": "Suara kertas & sobek",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Tanpa streak. Hanya di perangkat. Tanpa unggah.",
+    "shareApp": "Bagikan tautan kosong",
+    "shareNote": "Hanya membagikan tautan aplikasi kosong.",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Gagal membagikan.",
+    "pngSaved": "PNG tersimpan.",
+    "pngFailed": "Gagal ekspor PNG.",
+    "clearedNotice": "Struk dihapus.",
+    "guideHowTitle": "Cara pakai",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Preferensi",
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "fatalText": "Terjadi kesalahan tak terduga.",
+    "fatalReset": "Muat ulang"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appName": "Phiếu nghỉ tay",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "Nghỉ hôm nay",
+    "modeProof": "Bằng chứng nhỏ",
+    "promptOffDuty": "Ghi 1–3 việc hôm nay tạm gác lại.",
+    "promptProof": "Ghi 1–3 điều nhỏ bé hôm nay.",
+    "placeholderOffDuty1": "vd. bỏ buổi tập chiều",
+    "placeholderProof1": "vd. ăn cơm đúng giờ",
+    "placeholderOptional": "Không bắt buộc",
+    "holdToStamp": "Nhấn giữ để đóng dấu",
+    "holdSub": "Giữ nhẹ để in phiếu",
+    "holdTooShort": "Giữ thêm một chút nữa.",
+    "printProof": "In cuống phiếu",
+    "printProofSub": "Có ngày và mã, không tính chuỗi",
+    "needOneItem": "Hãy viết ít nhất một dòng.",
+    "emptyTray": "Phiếu in sẽ chạy ra ở đây.",
+    "receiptKickerOffDuty": "PHIẾU NGHỈ TAY",
+    "receiptKickerProof": "BẰNG CHỨNG NHỎ",
+    "stampOffDuty": "TẠM NGHỈ",
+    "stampProof": "ĐÃ GHI",
+    "closingOffDuty": "Hôm nay đến đây thôi.",
+    "closingProof": "Lưu lại cho hôm nay.",
+    "tearOff": "Xé phiếu",
+    "savePng": "Lưu PNG",
+    "writeAnother": "Phiếu mới",
+    "sessionSlips": "Lần mở này",
+    "clearAll": "Xóa",
+    "clearOnCloseLabel": "Xóa khi đóng thẻ",
+    "soundOn": "Âm thanh",
+    "soundOff": "Tắt tiếng",
+    "prefSoundLabel": "Tiếng giấy và xé",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "Không tính chuỗi. Chỉ lưu trên máy.",
+    "shareApp": "Chia sẻ liên kết trống",
+    "shareNote": "Chỉ chia sẻ liên kết ứng dụng trống.",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể chia sẻ.",
+    "pngSaved": "Đã lưu PNG.",
+    "pngFailed": "Xuất PNG thất bại.",
+    "clearedNotice": "Đã xóa phiếu.",
+    "guideHowTitle": "Cách dùng",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "Tùy chọn",
+    "moreApps": "Xem ứng dụng khác của TaiOne ↗",
+    "fatalText": "Đã xảy ra lỗi không mong muốn.",
+    "fatalReset": "Tải lại"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appName": "ใบพักวันนี้",
+    "metaDescription": "A quiet vintage thermal receipt printer for letting go of unfinished tasks or saving small everyday proofs. No streaks, zero uploads, works offline.",
+    "modeOffDuty": "พักวันนี้",
+    "modeProof": "หลักฐานเล็กๆ",
+    "promptOffDuty": "เขียน 1–3 เรื่องที่วันนี้ปล่อยวางไว้ก่อน",
+    "promptProof": "จด 1–3 เรื่องธรรมดาเล็กๆ ของวันนี้",
+    "placeholderOffDuty1": "เช่น วันนี้ไม่ได้ออกกำลังกาย",
+    "placeholderProof1": "เช่น กินข้าวตรงเวลา",
+    "placeholderOptional": "ไม่บังคับ",
+    "holdToStamp": "กดค้างเพื่อประทับตรา",
+    "holdSub": "กดค้างครู่หนึ่งเพื่อพิมพ์ใบพัก",
+    "holdTooShort": "กดค้างอีกสักนิด",
+    "printProof": "พิมพ์ต้นขั้ว",
+    "printProofSub": "มีวันที่และเลขที่ ไม่นับวันต่อเนื่อง",
+    "needOneItem": "กรอกอย่างน้อยหนึ่งบรรทัด",
+    "emptyTray": "ใบเสร็จที่พิมพ์จะเลื่อนออกตรงนี้",
+    "receiptKickerOffDuty": "ใบพักวันนี้",
+    "receiptKickerProof": "หลักฐานเล็กๆ",
+    "stampOffDuty": "พักวันนี้",
+    "stampProof": "จดไว้แล้ว",
+    "closingOffDuty": "วันนี้พอแค่นี้",
+    "closingProof": "เก็บไว้สำหรับวันนี้",
+    "tearOff": "ฉีกกระดาษ",
+    "savePng": "บันทึก PNG",
+    "writeAnother": "ใบใหม่",
+    "sessionSlips": "ครั้งนี้",
+    "clearAll": "ล้าง",
+    "clearOnCloseLabel": "ล้างเมื่อปิดแท็บ",
+    "soundOn": "เสียง",
+    "soundOff": "ปิดเสียง",
+    "prefSoundLabel": "เสียงเลื่อนและฉีกกระดาษ",
+    "soundNote": "Uses gentle synthesized audio only when you stamp, feed, or tear. Silent mode on phones may mute playback.",
+    "privacyNote": "ไม่นับต่อเนื่อง เก็บเฉพาะในเครื่อง ไม่อัปโหลด",
+    "shareApp": "แชร์ลิงก์แอปเปล่า",
+    "shareNote": "แชร์เฉพาะลิงก์แอปเปล่าเท่านั้น",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "แชร์ไม่ได้",
+    "pngSaved": "บันทึก PNG แล้ว",
+    "pngFailed": "ส่งออก PNG ไม่สำเร็จ",
+    "clearedNotice": "ล้างใบเสร็จแล้ว",
+    "guideHowTitle": "วิธีใช้",
+    "guideOffDuty": "Off Duty: list 1–3 things left undone today, then press and hold the vermilion stamp to feed out a quiet slip.",
+    "guideProof": "Small Proofs: list 1–3 ordinary things (like eating on time) and print a dated stub. There are no streaks or counters.",
+    "guidePrivacy": "Privacy: everything stays in your browser. Turn on Clear on tab close to erase entries and slips when you leave.",
+    "prefsTitle": "การตั้งค่า",
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "fatalText": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+    "fatalReset": "โหลดใหม่"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'off-duty-slip:state:v1';
+  const LANG_KEY = 'off-duty-slip:lang';
+  const SCHEMA_VERSION = 1;
+  const HOLD_MS = 620;
+  const MAX_SESSION_SLIPS = 12;
+  const RING_CIRCUMFERENCE = 289.03;
+  const STAGE_LABEL = 'Beta';
+  const FEEDBACK_BASE = 'https://peterkuo.github.io/webApps/feedback/';
+
+  const prefersReducedMotion = () =>
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Safe browser storage wrappers (only getItem/setItem/removeItem for archive isolation) ---
+  function readStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function removeStorage(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore restricted storage errors.
+    }
+  }
+
+  function parseJsonSafe(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // --- Global error escape hatch ---
+  let fatalShown = false;
+  function showFatalBanner() {
+    if (fatalShown || !document.body) return;
+    fatalShown = true;
+    const t = currentMessages();
+    const banner = document.createElement('div');
+    banner.className = 'fatal-banner';
+    banner.setAttribute('role', 'alert');
+    const msg = document.createElement('span');
+    msg.textContent = t.fatalText || 'Something unexpected happened.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = t.fatalReset || 'Reload';
+    btn.addEventListener('click', () => {
+      removeStorage(STORAGE_KEY);
+      banner.remove();
+      fatalShown = false;
+      try {
+        location.replace(location.href);
+      } catch { /* ignore */ }
+    });
+    banner.append(msg, btn);
+    document.body.append(banner);
+  }
+  window.addEventListener('error', showFatalBanner);
+  window.addEventListener('unhandledrejection', showFatalBanner);
+
+  // --- State ---
+  function defaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      mode: 'off-duty',
+      draft: ['', '', ''],
+      clearOnClose: false,
+      soundEnabled: true,
+      slips: [],
+      proofSeqDate: '',
+      proofSeq: 0
+    };
+  }
+
+  function sanitizeSlip(item) {
+    if (!item || typeof item !== 'object') return null;
+    const mode = item.mode === 'proof' ? 'proof' : 'off-duty';
+    const items = Array.isArray(item.items)
+      ? item.items.map(s => String(s ?? '').trim().slice(0, 80)).filter(Boolean).slice(0, 3)
+      : [];
+    if (!items.length) return null;
+    const date = typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+      ? item.date : formatDate(new Date());
+    const code = typeof item.code === 'string' ? item.code.slice(0, 24) : '';
+    const torn = Boolean(item.torn);
+    const id = typeof item.id === 'string' && item.id ? item.id.slice(0, 32) : makeId();
+    return { id, mode, items, date, code, torn };
+  }
+
+  function loadState() {
+    const raw = readStorage(STORAGE_KEY);
+    const parsed = parseJsonSafe(raw);
+    const base = defaultState();
+    if (!parsed) return base;
+    if (parsed.schemaVersion !== SCHEMA_VERSION) {
+      // Safe forward fallback when migrating unknown versions.
+      removeStorage(STORAGE_KEY);
+      return base;
+    }
+    base.mode = parsed.mode === 'proof' ? 'proof' : 'off-duty';
+    base.clearOnClose = Boolean(parsed.clearOnClose);
+    base.soundEnabled = parsed.soundEnabled !== false;
+    if (!base.clearOnClose) {
+      if (Array.isArray(parsed.draft)) {
+        base.draft = [0, 1, 2].map(i => String(parsed.draft[i] ?? '').slice(0, 80));
+      }
+      if (Array.isArray(parsed.slips)) {
+        base.slips = parsed.slips.map(sanitizeSlip).filter(Boolean).slice(0, MAX_SESSION_SLIPS);
+      }
+      if (typeof parsed.proofSeqDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.proofSeqDate)) {
+        base.proofSeqDate = parsed.proofSeqDate;
+        base.proofSeq = Number.isInteger(parsed.proofSeq) && parsed.proofSeq >= 0 ? parsed.proofSeq : 0;
+      }
+    }
+    return base;
+  }
+
+  function saveState() {
+    const payload = state.clearOnClose
+      ? {
+          schemaVersion: SCHEMA_VERSION,
+          mode: state.mode,
+          clearOnClose: true,
+          soundEnabled: state.soundEnabled,
+          draft: ['', '', ''],
+          slips: [],
+          proofSeqDate: '',
+          proofSeq: 0
+        }
+      : {
+          schemaVersion: SCHEMA_VERSION,
+          mode: state.mode,
+          clearOnClose: false,
+          soundEnabled: state.soundEnabled,
+          draft: state.draft.slice(0, 3),
+          slips: state.slips.slice(0, MAX_SESSION_SLIPS),
+          proofSeqDate: state.proofSeqDate,
+          proofSeq: state.proofSeq
+        };
+    writeStorage(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function makeId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function formatDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function compactDate(dateStr) {
+    return dateStr.replaceAll('-', '');
+  }
+
+  function makeOffDutyCode(dateStr) {
+    // Non-sequential tag so off-duty slips never hint at accumulated counts or streaks.
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const part = Array.from({ length: 2 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `OD-${dateStr.slice(5).replace('-', '')}${part}`;
+  }
+
+  function makeProofCode(dateStr) {
+    if (state.proofSeqDate !== dateStr) {
+      state.proofSeqDate = dateStr;
+      state.proofSeq = 0;
+    }
+    state.proofSeq += 1;
+    return `${compactDate(dateStr)}-${String(state.proofSeq).padStart(2, '0')}`;
+  }
+
+  // --- Language handling ---
+  function getQueryLang() {
+    try {
+      const param = new URLSearchParams(location.search).get('lang');
+      return matchLanguage(param) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveLang() {
+    const query = getQueryLang();
+    if (query) return query;
+    const saved = readStorage(LANG_KEY);
+    if (saved && Object.hasOwn(messages, saved)) return saved;
+    return detectLanguage(navigator.languages, navigator.language);
+  }
+
+  let currentLang = resolveLang();
+  const currentMessages = () => messages[currentLang] || messages.en;
+
+  // --- DOM references ---
+  const el = {
+    appTitle: document.getElementById('appTitle'),
+    version: document.getElementById('version'),
+    language: document.getElementById('language'),
+    help: document.getElementById('help'),
+    helpDialog: document.getElementById('helpDialog'),
+    close: document.getElementById('close'),
+    modeOffDuty: document.getElementById('modeOffDuty'),
+    modeProof: document.getElementById('modeProof'),
+    modePrompt: document.getElementById('modePrompt'),
+    item1: document.getElementById('item1'),
+    item2: document.getElementById('item2'),
+    item3: document.getElementById('item3'),
+    stampBtn: document.getElementById('stampBtn'),
+    ringFill: document.getElementById('ringFill'),
+    stampLabel: document.getElementById('stampLabel'),
+    stampSub: document.getElementById('stampSub'),
+    stampHint: document.getElementById('stampHint'),
+    clearOnClose: document.getElementById('clearOnClose'),
+    soundToggle: document.getElementById('soundToggle'),
+    soundIconOn: document.getElementById('soundIconOn'),
+    soundIconOff: document.getElementById('soundIconOff'),
+    soundLabel: document.getElementById('soundLabel'),
+    slotLed: document.getElementById('slotLed'),
+    emptyTray: document.getElementById('emptyTray'),
+    receiptWrapper: document.getElementById('receiptWrapper'),
+    receiptPaper: document.getElementById('receiptPaper'),
+    receiptKicker: document.getElementById('receiptKicker'),
+    receiptDate: document.getElementById('receiptDate'),
+    receiptCode: document.getElementById('receiptCode'),
+    receiptList: document.getElementById('receiptList'),
+    receiptClosing: document.getElementById('receiptClosing'),
+    receiptStamp: document.getElementById('receiptStamp'),
+    receiptStampText: document.getElementById('receiptStampText'),
+    slipActions: document.getElementById('slipActions'),
+    tearBtn: document.getElementById('tearBtn'),
+    savePngBtn: document.getElementById('savePngBtn'),
+    newSlipBtn: document.getElementById('newSlipBtn'),
+    sessionStrip: document.getElementById('sessionStrip'),
+    sessionButtons: document.getElementById('sessionButtons'),
+    clearSessionBtn: document.getElementById('clearSessionBtn'),
+    toast: document.getElementById('toast'),
+    shareBtn: document.getElementById('shareBtn'),
+    prefClearOnClose: document.getElementById('prefClearOnClose'),
+    prefSound: document.getElementById('prefSound'),
+    moreApps: document.getElementById('moreApps'),
+    feedback: document.getElementById('feedback')
+  };
+
+  const inputs = [el.item1, el.item2, el.item3];
+  const state = loadState();
+  let activeSlipId = state.slips[0]?.id || null;
+  let isFeeding = false;
+  let feedTimer = null;
+  let toastTimer = null;
+  let hintTimer = null;
+  let holdRaf = null;
+  let holdStart = 0;
+  let isHolding = false;
+  let holdCompleted = false;
+
+  // Exposed for site.js manual update guard so work in progress is never interrupted.
+  window.__offDutyCanUpdate = () =>
+    !isFeeding && !isHolding && !inputs.some(inp => inp.value.trim().length > 0);
+
+  // Strip transient R037 launcher params from the address bar if present.
+  try {
+    const cleanUrl = new URL(location.href);
+    let dirty = false;
+    if (cleanUrl.searchParams.has('from')) {
+      cleanUrl.searchParams.delete('from');
+      dirty = true;
+    }
+    if (cleanUrl.searchParams.has('__launch')) {
+      cleanUrl.searchParams.delete('__launch');
+      dirty = true;
+    }
+    if (dirty && history.replaceState) {
+      history.replaceState(history.state, '', cleanUrl.href);
+    }
+  } catch { /* ignore */ }
+
+  // --- Web Audio synthesis (thermal feed + stamp thump + crisp paper tear) ---
+  // Only instantiated inside user gestures. Closed on pagehide / mute; suspended when hidden.
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!state.soundEnabled) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx || audioCtx.state === 'closed') {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function closeAudio() {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    audioCtx = null;
+    try {
+      if (ctx.state !== 'closed' && typeof ctx.close === 'function') {
+        ctx.close().catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
+
+  function suspendAudio() {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    try {
+      if (typeof audioCtx.suspend === 'function') {
+        audioCtx.suspend().catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
+
+  function createNoiseBuffer(ctx, durationSec) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buf;
+  }
+
+  function playStampThump() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } catch { /* ignore audio errors */ }
+  }
+
+  function playPaperFeed() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const steps = 8;
+      for (let s = 0; s < steps; s++) {
+        const t = now + 0.04 + s * 0.082;
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, 0.052);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2100 + (s % 2) * 320, t);
+        filter.Q.value = 1.8;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(t);
+        noise.stop(t + 0.055);
+      }
+    } catch { /* ignore */ }
+  }
+
+  function playPaperTear() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const noise = ctx.createBufferSource();
+      noise.buffer = createNoiseBuffer(ctx, 0.24);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(1600, now);
+      hp.frequency.linearRampToValueAtTime(3400, now + 0.22);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + 0.11);
+      gain.gain.linearRampToValueAtTime(0.13, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+      noise.connect(hp);
+      hp.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.24);
+    } catch { /* ignore */ }
+  }
+
+  // --- UI Helpers ---
+  function showToast(text) {
+    clearTimeout(toastTimer);
+    el.toast.textContent = text;
+    el.toast.classList.add('is-visible');
+    toastTimer = setTimeout(() => {
+      el.toast.classList.remove('is-visible');
+    }, 1850);
+  }
+
+  function setHint(text, isWarn = false, autoClearMs = 0) {
+    clearTimeout(hintTimer);
+    el.stampHint.textContent = text || '';
+    el.stampHint.classList.toggle('is-warn', Boolean(isWarn));
+    if (autoClearMs > 0 && text) {
+      hintTimer = setTimeout(() => {
+        el.stampHint.textContent = '';
+        el.stampHint.classList.remove('is-warn');
+      }, autoClearMs);
+    }
+  }
+
+  function updateVersionTag() {
+    if (!el.version) return;
+    const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    el.version.textContent = '';
+    el.version.append(document.createTextNode(`${rel} · ${STAGE_LABEL} `));
+    const by = document.createElement('span');
+    by.className = 'author-by';
+    by.textContent = 'by TaiOne';
+    el.version.append(by);
+    const activeVer = document.getElementById('activeVersion');
+    if (activeVer) activeVer.textContent = rel;
+  }
+
+  function updateFeedbackLink() {
+    if (!el.feedback) return;
+    const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    el.feedback.setAttribute('href', `${FEEDBACK_BASE}?app=off-duty-slip&v=${encodeURIComponent(rel)}&lang=${encodeURIComponent(currentLang)}`);
+  }
+
+  function populateLanguageSelect() {
+    const t = currentMessages();
+    const saved = readStorage(LANG_KEY);
+    const query = getQueryLang();
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = t.auto;
+    const options = [autoOpt];
+    for (const [code, dict] of Object.entries(messages)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = dict.name || code;
+      options.push(opt);
+    }
+    el.language.replaceChildren(...options);
+    el.language.value = query ? query : (saved && Object.hasOwn(messages, saved) ? saved : 'auto');
+    el.language.setAttribute('aria-label', t.language);
+  }
+
+  function applyTranslations() {
+    const t = currentMessages();
+    const rtl = currentLang === 'ar';
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    document.title = t.appName;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t.metaDescription);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', t.appName);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', t.metaDescription);
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t.appName);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (key && Object.hasOwn(t, key)) {
+        node.textContent = t[key];
+      }
+    }
+
+    el.help.setAttribute('aria-label', t.help);
+    el.close.setAttribute('aria-label', t.close);
+    populateLanguageSelect();
+    updateVersionTag();
+    updateFeedbackLink();
+    syncModeUI();
+    syncSoundUI();
+    syncClearOnCloseUI();
+    renderActiveSlip();
+    renderSessionStrip();
+  }
+
+  function syncModeUI() {
+    const t = currentMessages();
+    const isOff = state.mode === 'off-duty';
+    document.body.dataset.mode = state.mode;
+    el.modeOffDuty.classList.toggle('is-active', isOff);
+    el.modeProof.classList.toggle('is-active', !isOff);
+    el.modeOffDuty.setAttribute('aria-selected', String(isOff));
+    el.modeProof.setAttribute('aria-selected', String(!isOff));
+    el.modePrompt.textContent = isOff ? t.promptOffDuty : t.promptProof;
+    el.item1.placeholder = isOff ? t.placeholderOffDuty1 : t.placeholderProof1;
+    el.item2.placeholder = t.placeholderOptional;
+    el.item3.placeholder = t.placeholderOptional;
+    el.stampLabel.textContent = isOff ? t.holdToStamp : t.printProof;
+    el.stampSub.textContent = isOff ? t.holdSub : t.printProofSub;
+    setHint('');
+  }
+
+  function syncSoundUI() {
+    const t = currentMessages();
+    const on = Boolean(state.soundEnabled);
+    el.soundToggle.setAttribute('aria-pressed', String(on));
+    el.soundIconOn.hidden = !on;
+    el.soundIconOff.hidden = on;
+    el.soundLabel.textContent = on ? t.soundOn : t.soundOff;
+    el.prefSound.checked = on;
+  }
+
+  function syncClearOnCloseUI() {
+    const enabled = Boolean(state.clearOnClose);
+    el.clearOnClose.checked = enabled;
+    el.prefClearOnClose.checked = enabled;
+  }
+
+  function syncInputsFromState() {
+    inputs.forEach((inp, i) => {
+      inp.value = state.draft[i] || '';
+    });
+  }
+
+  function getActiveSlip() {
+    if (!activeSlipId) return null;
+    return state.slips.find(s => s.id === activeSlipId) || null;
+  }
+
+  function renderActiveSlip(animateFeed = false) {
+    const t = currentMessages();
+    const slip = getActiveSlip();
+    if (!slip) {
+      el.emptyTray.hidden = false;
+      el.receiptWrapper.hidden = true;
+      el.slipActions.hidden = true;
+      el.receiptWrapper.classList.remove('is-feeding', 'is-torn');
+      return;
+    }
+
+    el.emptyTray.hidden = true;
+    el.receiptWrapper.hidden = false;
+    el.slipActions.hidden = false;
+    el.receiptPaper.dataset.mode = slip.mode;
+
+    const isOff = slip.mode === 'off-duty';
+    el.receiptKicker.textContent = isOff ? t.receiptKickerOffDuty : t.receiptKickerProof;
+    el.receiptDate.textContent = slip.date;
+    el.receiptDate.dateTime = slip.date;
+    el.receiptCode.textContent = slip.code || (isOff ? '' : compactDate(slip.date));
+
+    const itemsFrag = document.createDocumentFragment();
+    slip.items.forEach((text, i) => {
+      const li = document.createElement('li');
+      const idx = document.createElement('span');
+      idx.className = 'receipt-item-idx';
+      idx.dir = 'ltr';
+      idx.textContent = String(i + 1).padStart(2, '0');
+      const body = document.createElement('span');
+      body.textContent = text;
+      li.append(idx, body);
+      itemsFrag.append(li);
+    });
+    el.receiptList.replaceChildren(itemsFrag);
+
+    el.receiptClosing.textContent = isOff ? t.closingOffDuty : t.closingProof;
+    el.receiptStampText.textContent = isOff ? t.stampOffDuty : t.stampProof;
+    el.receiptStamp.classList.toggle('is-proof', !isOff);
+    el.receiptStamp.setAttribute('aria-label', isOff ? t.stampOffDuty : t.stampProof);
+
+    el.receiptWrapper.classList.toggle('is-torn', slip.torn);
+    el.tearBtn.hidden = slip.torn;
+    el.savePngBtn.hidden = !slip.torn;
+    el.newSlipBtn.hidden = !slip.torn;
+
+    if (animateFeed && !prefersReducedMotion()) {
+      el.receiptWrapper.classList.remove('is-feeding');
+      el.receiptStamp.classList.remove('is-pop');
+      // Force layout reflow so repeated feeds replay cleanly.
+      void el.receiptWrapper.offsetWidth;
+      el.receiptWrapper.classList.add('is-feeding');
+      el.receiptStamp.classList.add('is-pop');
+    } else {
+      el.receiptWrapper.classList.remove('is-feeding');
+      el.receiptStamp.classList.remove('is-pop');
+    }
+  }
+
+  function renderSessionStrip() {
+    if (!state.slips.length) {
+      el.sessionStrip.hidden = true;
+      el.sessionButtons.replaceChildren();
+      return;
+    }
+    el.sessionStrip.hidden = false;
+    const frag = document.createDocumentFragment();
+    state.slips.forEach((slip, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'session-chip' +
+        (slip.mode === 'proof' ? ' is-proof' : '') +
+        (slip.id === activeSlipId ? ' is-active' : '');
+      btn.textContent = slip.mode === 'proof' && slip.code
+        ? slip.code.slice(-2)
+        : String(state.slips.length - idx).padStart(2, '0');
+      btn.setAttribute('aria-label', `${slip.date} ${slip.items[0]}`);
+      btn.addEventListener('click', () => {
+        if (isFeeding) return;
+        activeSlipId = slip.id;
+        renderActiveSlip(false);
+        renderSessionStrip();
+      });
+      frag.append(btn);
+    });
+    el.sessionButtons.replaceChildren(frag);
+  }
+
+  // --- Slip printing lifecycle ---
+  function collectItems() {
+    return inputs.map(inp => inp.value.trim()).filter(Boolean).slice(0, 3);
+  }
+
+  function issueSlip() {
+    if (isFeeding) return;
+    const t = currentMessages();
+    const items = collectItems();
+    if (!items.length) {
+      setHint(t.needOneItem, true, 2600);
+      el.item1.focus({ preventScroll: false });
+      return;
+    }
+
+    const today = formatDate(new Date());
+    const mode = state.mode;
+    const slip = {
+      id: makeId(),
+      mode,
+      items,
+      date: today,
+      code: mode === 'off-duty' ? makeOffDutyCode(today) : makeProofCode(today),
+      torn: false
+    };
+
+    isFeeding = true;
+    el.stampBtn.disabled = true;
+    el.slotLed.classList.add('is-busy');
+    setHint('');
+
+    state.slips.unshift(slip);
+    if (state.slips.length > MAX_SESSION_SLIPS) state.slips.length = MAX_SESSION_SLIPS;
+    activeSlipId = slip.id;
+    state.draft = ['', '', ''];
+    syncInputsFromState();
+    saveState();
+
+    playStampThump();
+    if (navigator.vibrate) {
+      try { navigator.vibrate(25); } catch { /* ignore */ }
+    }
+    playPaperFeed();
+    renderActiveSlip(true);
+    renderSessionStrip();
+
+    if (window.innerWidth < 860) {
+      el.receiptWrapper.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    clearTimeout(feedTimer);
+    feedTimer = setTimeout(() => {
+      isFeeding = false;
+      el.stampBtn.disabled = false;
+      el.slotLed.classList.remove('is-busy');
+    }, prefersReducedMotion() ? 60 : 860);
+  }
+
+  // --- Hold-to-stamp interaction (off-duty mode) ---
+  function resetHoldVisual() {
+    cancelAnimationFrame(holdRaf);
+    holdRaf = null;
+    el.stampBtn.classList.remove('is-holding');
+    el.stampBtn.style.setProperty('--hold-progress', '0');
+    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+  }
+
+  function updateHoldVisual(progress) {
+    const p = Math.max(0, Math.min(1, progress));
+    el.stampBtn.style.setProperty('--hold-progress', p.toFixed(3));
+    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - p));
+  }
+
+  function beginHold() {
+    if (isFeeding || state.mode !== 'off-duty') return;
+    if (!collectItems().length) {
+      setHint(currentMessages().needOneItem, true, 2600);
+      el.item1.focus({ preventScroll: false });
+      return;
+    }
+    ensureAudio();
+    isHolding = true;
+    holdCompleted = false;
+    holdStart = performance.now();
+    el.stampBtn.classList.add('is-holding');
+    const step = now => {
+      if (!isHolding) return;
+      const duration = prefersReducedMotion() ? 220 : HOLD_MS;
+      const progress = (now - holdStart) / duration;
+      updateHoldVisual(progress);
+      if (progress >= 1) {
+        isHolding = false;
+        holdCompleted = true;
+        resetHoldVisual();
+        issueSlip();
+        return;
+      }
+      holdRaf = requestAnimationFrame(step);
+    };
+    holdRaf = requestAnimationFrame(step);
+  }
+
+  function cancelHold(showShortHint = false) {
+    if (!isHolding) return;
+    isHolding = false;
+    resetHoldVisual();
+    if (showShortHint && !holdCompleted && state.mode === 'off-duty') {
+      setHint(currentMessages().holdTooShort, false, 2200);
+    }
+  }
+
+  // --- Tear & PNG Export ---
+  function tearActiveSlip() {
+    const slip = getActiveSlip();
+    if (!slip || slip.torn) return;
+    slip.torn = true;
+    saveState();
+    playPaperTear();
+    if (navigator.vibrate) {
+      try { navigator.vibrate([12, 24, 10]); } catch { /* ignore */ }
+    }
+    renderActiveSlip(false);
+    el.savePngBtn.focus({ preventScroll: true });
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const lines = [];
+    let current = '';
+    for (const char of Array.from(text)) {
+      const test = current + char;
+      if (current && ctx.measureText(test).width > maxWidth) {
+        lines.push(current);
+        current = char;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  }
+
+  function drawSawtoothEdge(ctx, x, y, width, toothW, toothH, pointingUp) {
+    const count = Math.max(4, Math.round(width / toothW));
+    const step = width / count;
+    ctx.beginPath();
+    if (pointingUp) {
+      ctx.moveTo(x, y + toothH);
+      for (let i = 0; i < count; i++) {
+        ctx.lineTo(x + i * step + step / 2, y);
+        ctx.lineTo(x + (i + 1) * step, y + toothH);
+      }
+      ctx.lineTo(x + width, y + toothH + 2);
+      ctx.lineTo(x, y + toothH + 2);
+    } else {
+      ctx.moveTo(x, y - 2);
+      ctx.lineTo(x + width, y - 2);
+      ctx.lineTo(x + width, y);
+      for (let i = count; i > 0; i--) {
+        ctx.lineTo(x + (i - 0.5) * step, y + toothH);
+        ctx.lineTo(x + (i - 1) * step, y);
+      }
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function exportSlipPng() {
+    const slip = getActiveSlip();
+    if (!slip) return;
+    const t = currentMessages();
+    const isOff = slip.mode === 'off-duty';
+    const scale = 2;
+    const cardW = 390;
+    const padOuter = 30;
+    const paperW = cardW - padOuter * 2;
+    const innerPad = 24;
+    const textW = paperW - innerPad * 2 - 28;
+    const toothH = 9;
+
+    const monoFont = 'ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono CJK TC", "Microsoft JhengHei", monospace';
+    const serifFont = 'ui-serif, "Noto Serif TC", "PMingLiU", Georgia, serif';
+
+    const measureCanvas = document.createElement('canvas');
+    const mctx = measureCanvas.getContext('2d');
+    if (!mctx) {
+      showToast(t.pngFailed);
+      return;
+    }
+    mctx.font = `15px ${monoFont}`;
+    const wrapped = slip.items.map(item => wrapCanvasText(mctx, item, textW));
+    const itemLineCount = wrapped.reduce((sum, lines) => sum + lines.length, 0);
+    const itemsHeight = itemLineCount * 24 + (slip.items.length - 1) * 12;
+
+    const bodyH = 26 + 38 + 20 + itemsHeight + 24 + 92 + 24;
+    const cardH = padOuter * 2 + toothH * 2 + bodyH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cardW * scale;
+    canvas.height = cardH * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      showToast(t.pngFailed);
+      return;
+    }
+    ctx.scale(scale, scale);
+
+    // Calm paper desk background
+    ctx.fillStyle = '#ece6da';
+    ctx.fillRect(0, 0, cardW, cardH);
+
+    // Soft drop shadow behind slip
+    const px = padOuter;
+    const py = padOuter + toothH;
+    ctx.save();
+    ctx.shadowColor = 'rgba(40, 34, 26, 0.16)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fcfaf4';
+    ctx.fillRect(px, py, paperW, bodyH);
+    ctx.restore();
+
+    // Crisp paper body + top/bottom sawtooth edges
+    ctx.fillStyle = '#fcfaf4';
+    drawSawtoothEdge(ctx, px, padOuter, paperW, 14, toothH, true);
+    ctx.fillRect(px, py, paperW, bodyH);
+    drawSawtoothEdge(ctx, px, py + bodyH, paperW, 14, toothH, false);
+
+    // Subtle deterministic fiber specks
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    ctx.fillStyle = 'rgba(130, 118, 102, 0.06)';
+    for (let i = 0; i < 160; i++) {
+      const fx = px + rand() * paperW;
+      const fy = py + rand() * bodyH;
+      ctx.fillRect(fx, fy, 1.5, 1);
+    }
+
+    // Header
+    let cursorY = py + 32;
+    ctx.fillStyle = isOff ? '#282623' : '#243935';
+    ctx.font = `700 13px ${monoFont}`;
+    ctx.textBaseline = 'top';
+    const kicker = (isOff ? t.receiptKickerOffDuty : t.receiptKickerProof).toUpperCase();
+    ctx.fillText(kicker, px + innerPad, cursorY);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#6e675e';
+    ctx.font = `11px ${monoFont}`;
+    ctx.fillText(slip.date, px + paperW - innerPad, cursorY);
+    if (slip.code) {
+      ctx.fillText(slip.code, px + paperW - innerPad, cursorY + 15);
+    }
+    ctx.textAlign = 'left';
+
+    // Dashed rule
+    cursorY += 42;
+    ctx.strokeStyle = '#bdb4a4';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px + innerPad, cursorY);
+    ctx.lineTo(px + paperW - innerPad, cursorY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Items
+    cursorY += 20;
+    wrapped.forEach((lines, i) => {
+      ctx.font = `12px ${monoFont}`;
+      ctx.fillStyle = '#6e675e';
+      ctx.fillText(String(i + 1).padStart(2, '0'), px + innerPad, cursorY + 2);
+      ctx.font = `15px ${monoFont}`;
+      ctx.fillStyle = '#282623';
+      lines.forEach(line => {
+        ctx.fillText(line, px + innerPad + 28, cursorY);
+        cursorY += 24;
+      });
+      if (i < wrapped.length - 1) cursorY += 12;
+    });
+
+    // Bottom rule
+    cursorY += 14;
+    ctx.strokeStyle = '#bdb4a4';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px + innerPad, cursorY);
+    ctx.lineTo(px + paperW - innerPad, cursorY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Closing line (quiet, no day counter, no preaching)
+    const closingText = isOff ? t.closingOffDuty : t.closingProof;
+    ctx.font = `500 16px ${serifFont}`;
+    ctx.fillStyle = '#282623';
+    const closingLines = wrapCanvasText(ctx, closingText, paperW - innerPad * 2 - 102);
+    const closingTop = cursorY + 34 - Math.max(0, closingLines.length - 1) * 9;
+    closingLines.forEach((line, i) => {
+      ctx.fillText(line, px + innerPad, closingTop + i * 24);
+    });
+
+    // Stamp seal
+    const stampColor = isOff ? '#b33b2e' : '#314b46';
+    const stampLabel = isOff ? t.stampOffDuty : t.stampProof;
+    const scx = px + paperW - innerPad - 40;
+    const scy = cursorY + 48;
+    ctx.save();
+    ctx.translate(scx, scy);
+    ctx.rotate(isOff ? -0.09 : 0.07);
+    ctx.strokeStyle = stampColor;
+    ctx.fillStyle = stampColor;
+    ctx.globalAlpha = 0.9;
+    if (isOff) {
+      ctx.lineWidth = 2.6;
+      ctx.strokeRect(-38, -28, 76, 56);
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(-34, -24, 68, 48);
+    } else {
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.font = `700 ${stampLabel.length > 6 ? 12 : 14}px ${serifFont}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const stampParts = wrapCanvasText(ctx, stampLabel, isOff ? 60 : 52).slice(0, 2);
+    if (stampParts.length === 1) {
+      ctx.fillText(stampParts[0], 0, 1);
+    } else {
+      ctx.fillText(stampParts[0], 0, -8);
+      ctx.fillText(stampParts[1], 0, 10);
+    }
+    ctx.restore();
+
+    const filename = `off-duty-slip-${compactDate(slip.date)}.png`;
+    const downloadDataUrl = url => {
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+    };
+
+    try {
+      canvas.toBlob(blob => {
+        if (!blob) {
+          showToast(t.pngFailed);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        downloadDataUrl(url);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(t.pngSaved);
+      }, 'image/png');
+    } catch {
+      try {
+        downloadDataUrl(canvas.toDataURL('image/png'));
+        showToast(t.pngSaved);
+      } catch {
+        showToast(t.pngFailed);
+      }
+    }
+  }
+
+  // --- Share clean tool link (R053: inside Help dialog top) ---
+  function getCleanShareUrl() {
+    if (/^https?:$/.test(location.protocol)) {
+      return location.origin + location.pathname;
+    }
+    return 'https://peterkuo.github.io/off-duty-slip/';
+  }
+
+  async function shareCleanLink() {
+    const t = currentMessages();
+    const url = getCleanShareUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t.appName, text: t.appName, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        showToast(t.shareCopied);
+        return;
+      }
+    } catch {
+      // Fall through to manual copy attempt below.
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  }
+
+  // --- Event bindings ---
+  el.modeOffDuty.addEventListener('click', () => {
+    if (state.mode === 'off-duty') return;
+    state.mode = 'off-duty';
+    cancelHold(false);
+    syncModeUI();
+    saveState();
+  });
+
+  el.modeProof.addEventListener('click', () => {
+    if (state.mode === 'proof') return;
+    state.mode = 'proof';
+    cancelHold(false);
+    syncModeUI();
+    saveState();
+  });
+
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener('input', () => {
+      state.draft[idx] = inp.value.slice(0, 80);
+      saveState();
+      if (el.stampHint.classList.contains('is-warn')) setHint('');
+    });
+    inp.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (idx < inputs.length - 1 && inp.value.trim()) {
+          inputs[idx + 1].focus();
+        } else if (state.mode === 'proof' && collectItems().length) {
+          issueSlip();
+        } else if (state.mode === 'off-duty' && event.shiftKey && collectItems().length) {
+          issueSlip();
+        }
+      }
+    });
+  });
+
+  el.stampBtn.addEventListener('pointerdown', event => {
+    if (state.mode !== 'off-duty' || event.button > 0) return;
+    beginHold();
+  });
+  el.stampBtn.addEventListener('pointerup', () => cancelHold(true));
+  el.stampBtn.addEventListener('pointerleave', () => cancelHold(false));
+  el.stampBtn.addEventListener('pointercancel', () => cancelHold(false));
+
+  el.stampBtn.addEventListener('click', () => {
+    if (state.mode === 'proof') {
+      issueSlip();
+      return;
+    }
+    if (holdCompleted) {
+      holdCompleted = false;
+      return;
+    }
+    // Gentle hint when tapped briefly without holding (keyboard/screen reader also supported).
+    if (!collectItems().length) {
+      setHint(currentMessages().needOneItem, true, 2600);
+      el.item1.focus({ preventScroll: false });
+    } else {
+      setHint(currentMessages().holdTooShort, false, 2200);
+    }
+  });
+
+  el.stampBtn.addEventListener('keydown', event => {
+    if (state.mode !== 'off-duty') return;
+    if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+      event.preventDefault();
+      if (event.shiftKey) {
+        issueSlip();
+      } else {
+        beginHold();
+      }
+    }
+  });
+  el.stampBtn.addEventListener('keyup', event => {
+    if (event.key === ' ' || event.key === 'Enter') {
+      cancelHold(true);
+    }
+  });
+
+  el.tearBtn.addEventListener('click', tearActiveSlip);
+  el.savePngBtn.addEventListener('click', exportSlipPng);
+  el.newSlipBtn.addEventListener('click', () => {
+    el.item1.focus({ preventScroll: false });
+  });
+
+  el.clearSessionBtn.addEventListener('click', () => {
+    if (isFeeding) return;
+    state.slips = [];
+    state.proofSeq = 0;
+    state.proofSeqDate = '';
+    activeSlipId = null;
+    saveState();
+    renderActiveSlip(false);
+    renderSessionStrip();
+    showToast(currentMessages().clearedNotice);
+  });
+
+  function setClearOnClose(checked) {
+    state.clearOnClose = Boolean(checked);
+    syncClearOnCloseUI();
+    saveState();
+  }
+  el.clearOnClose.addEventListener('change', () => setClearOnClose(el.clearOnClose.checked));
+  el.prefClearOnClose.addEventListener('change', () => setClearOnClose(el.prefClearOnClose.checked));
+
+  function setSoundEnabled(on) {
+    state.soundEnabled = Boolean(on);
+    if (!state.soundEnabled) closeAudio();
+    syncSoundUI();
+    saveState();
+  }
+  el.soundToggle.addEventListener('click', () => setSoundEnabled(!state.soundEnabled));
+  el.prefSound.addEventListener('change', () => setSoundEnabled(el.prefSound.checked));
+
+  el.language.addEventListener('change', () => {
+    const val = el.language.value;
+    if (val === 'auto') {
+      removeStorage(LANG_KEY);
+      currentLang = detectLanguage(navigator.languages, navigator.language);
+    } else if (Object.hasOwn(messages, val)) {
+      writeStorage(LANG_KEY, val);
+      currentLang = val;
+    }
+    applyTranslations();
+  });
+
+  el.help.addEventListener('click', () => {
+    if (el.helpDialog.open) return;
+    if (typeof el.helpDialog.showModal === 'function') el.helpDialog.showModal();
+    else el.helpDialog.setAttribute('open', '');
+  });
+
+  el.shareBtn.addEventListener('click', shareCleanLink);
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented) return;
+    if (event.key === 'Escape' && el.helpDialog.open) {
+      el.helpDialog.close();
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      event.preventDefault();
+      if (!el.helpDialog.open && typeof el.helpDialog.showModal === 'function') {
+        el.helpDialog.showModal();
+      }
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      cancelHold(false);
+      suspendAudio();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    cancelHold(false);
+    clearTimeout(feedTimer);
+    clearTimeout(toastTimer);
+    clearTimeout(hintTimer);
+    closeAudio();
+    if (state.clearOnClose) {
+      state.draft = ['', '', ''];
+      state.slips = [];
+      state.proofSeq = 0;
+      state.proofSeqDate = '';
+      saveState();
+    }
+  });
+
+  // Initial render
+  syncInputsFromState();
+  applyTranslations();
+})();
+</script>
+</body>
+</html>
