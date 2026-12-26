@@ -6,7 +6,6 @@
   const SCHEMA_VERSION = 1;
   const HOLD_MS = 620;
   const MAX_SESSION_SLIPS = 12;
-  const RING_CIRCUMFERENCE = 289.03;
   const STAGE_LABEL = 'Beta';
   const FEEDBACK_BASE = 'https://peterkuo.github.io/webApps/feedback/';
 
@@ -226,11 +225,9 @@
     item2: document.getElementById('item2'),
     item3: document.getElementById('item3'),
     stampBtn: document.getElementById('stampBtn'),
-    ringFill: document.getElementById('ringFill'),
     stampLabel: document.getElementById('stampLabel'),
     stampSub: document.getElementById('stampSub'),
     stampHint: document.getElementById('stampHint'),
-    clearOnClose: document.getElementById('clearOnClose'),
     soundToggle: document.getElementById('soundToggle'),
     soundIconOn: document.getElementById('soundIconOn'),
     soundIconOff: document.getElementById('soundIconOff'),
@@ -256,7 +253,6 @@
     toast: document.getElementById('toast'),
     shareBtn: document.getElementById('shareBtn'),
     prefClearOnClose: document.getElementById('prefClearOnClose'),
-    prefSound: document.getElementById('prefSound'),
     moreApps: document.getElementById('moreApps'),
     feedback: document.getElementById('feedback')
   };
@@ -272,6 +268,8 @@
   let holdStart = 0;
   let isHolding = false;
   let holdCompleted = false;
+  let undoSnapshot = null;
+  let autoExportTimer = null;
 
   // Exposed for site.js manual update guard so work in progress is never interrupted.
   window.__offDutyCanUpdate = () =>
@@ -418,13 +416,43 @@
   }
 
   // --- UI Helpers ---
-  function showToast(text) {
+  function hideToast() {
     clearTimeout(toastTimer);
-    el.toast.textContent = text;
+    el.toast.classList.remove('is-visible');
+    if (typeof el.toast.hidePopover === 'function') {
+      try {
+        if (el.toast.matches(':popover-open')) el.toast.hidePopover();
+      } catch { /* ignore */ }
+    }
+  }
+
+  function showToast(text, options = {}) {
+    clearTimeout(toastTimer);
+    const { duration = 2000, actionLabel = '', onAction = null } = options;
+    el.toast.replaceChildren();
+    const msg = document.createElement('span');
+    msg.textContent = text;
+    el.toast.append(msg);
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo-btn';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        hideToast();
+        onAction();
+      });
+      el.toast.append(btn);
+    }
+    if (typeof el.toast.showPopover === 'function') {
+      try {
+        if (!el.toast.matches(':popover-open')) el.toast.showPopover();
+      } catch { /* ignore */ }
+    }
     el.toast.classList.add('is-visible');
     toastTimer = setTimeout(() => {
-      el.toast.classList.remove('is-visible');
-    }, 1850);
+      hideToast();
+    }, duration);
   }
 
   function setHint(text, isWarn = false, autoClearMs = 0) {
@@ -535,12 +563,10 @@
     el.soundIconOn.hidden = !on;
     el.soundIconOff.hidden = on;
     el.soundLabel.textContent = on ? t.soundOn : t.soundOff;
-    el.prefSound.checked = on;
   }
 
   function syncClearOnCloseUI() {
     const enabled = Boolean(state.clearOnClose);
-    el.clearOnClose.checked = enabled;
     el.prefClearOnClose.checked = enabled;
   }
 
@@ -598,7 +624,7 @@
 
     el.receiptWrapper.classList.toggle('is-torn', slip.torn);
     el.tearBtn.hidden = slip.torn;
-    el.savePngBtn.hidden = !slip.torn;
+    el.savePngBtn.hidden = false;
     el.newSlipBtn.hidden = !slip.torn;
 
     if (animateFeed && !prefersReducedMotion()) {
@@ -628,9 +654,14 @@
       btn.className = 'session-chip' +
         (slip.mode === 'proof' ? ' is-proof' : '') +
         (slip.id === activeSlipId ? ' is-active' : '');
-      btn.textContent = slip.mode === 'proof' && slip.code
+      const dot = document.createElement('span');
+      dot.className = 'chip-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const num = document.createElement('span');
+      num.textContent = slip.mode === 'proof' && slip.code
         ? slip.code.slice(-2)
         : String(state.slips.length - idx).padStart(2, '0');
+      btn.append(dot, num);
       btn.setAttribute('aria-label', `${slip.date} ${slip.items[0]}`);
       btn.addEventListener('click', () => {
         if (isFeeding) return;
@@ -670,6 +701,7 @@
     };
 
     isFeeding = true;
+    undoSnapshot = null;
     el.stampBtn.disabled = true;
     el.slotLed.classList.add('is-busy');
     setHint('');
@@ -707,13 +739,11 @@
     holdRaf = null;
     el.stampBtn.classList.remove('is-holding');
     el.stampBtn.style.setProperty('--hold-progress', '0');
-    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
   }
 
   function updateHoldVisual(progress) {
     const p = Math.max(0, Math.min(1, progress));
     el.stampBtn.style.setProperty('--hold-progress', p.toFixed(3));
-    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - p));
   }
 
   function beginHold() {
@@ -755,9 +785,9 @@
   }
 
   // --- Tear & PNG Export ---
-  function tearActiveSlip() {
+  function tearActiveSlip(focusSave = true) {
     const slip = getActiveSlip();
-    if (!slip || slip.torn) return;
+    if (!slip || slip.torn) return false;
     slip.torn = true;
     saveState();
     playPaperTear();
@@ -765,22 +795,82 @@
       try { navigator.vibrate([12, 24, 10]); } catch { /* ignore */ }
     }
     renderActiveSlip(false);
-    el.savePngBtn.focus({ preventScroll: true });
+    if (focusSave) el.savePngBtn.focus({ preventScroll: true });
+    return true;
   }
 
-  function wrapCanvasText(ctx, text, maxWidth) {
-    const lines = [];
+  function breakLongToken(ctx, token, maxWidth) {
+    const parts = [];
     let current = '';
-    for (const char of Array.from(text)) {
-      const test = current + char;
+    for (const ch of Array.from(token)) {
+      const test = current + ch;
       if (current && ctx.measureText(test).width > maxWidth) {
-        lines.push(current);
-        current = char;
+        parts.push(current);
+        current = ch;
       } else {
         current = test;
       }
     }
-    if (current) lines.push(current);
+    if (current) parts.push(current);
+    return parts;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const trimmed = String(text ?? '').trim();
+    if (!trimmed) return [''];
+    // Split on whitespace while keeping hyphenated breaks intact for Latin/European words.
+    const rawTokens = trimmed.split(/(\s+)/).filter(Boolean);
+    const tokens = [];
+    for (const tok of rawTokens) {
+      if (/^\s+$/.test(tok)) {
+        tokens.push(' ');
+      } else if (tok.includes('-') && tok.length > 1) {
+        const segs = tok.split('-');
+        segs.forEach((seg, i) => {
+          const piece = i < segs.length - 1 ? seg + '-' : seg;
+          if (piece) tokens.push(piece);
+        });
+      } else {
+        tokens.push(tok);
+      }
+    }
+
+    const lines = [];
+    let current = '';
+    for (const tok of tokens) {
+      if (tok === ' ') {
+        if (!current) continue;
+        if (ctx.measureText(current + ' ').width <= maxWidth) {
+          current += ' ';
+        } else {
+          lines.push(current.trimEnd());
+          current = '';
+        }
+        continue;
+      }
+
+      const candidate = current + tok;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+        continue;
+      }
+
+      if (current.trimEnd()) {
+        lines.push(current.trimEnd());
+        current = '';
+      }
+
+      if (ctx.measureText(tok).width <= maxWidth) {
+        current = tok;
+      } else {
+        const broken = breakLongToken(ctx, tok, maxWidth);
+        for (let i = 0; i < broken.length - 1; i++) {
+          lines.push(broken[i]);
+        }
+        current = broken[broken.length - 1] || '';
+      }
+    }
+    if (current.trimEnd()) lines.push(current.trimEnd());
     return lines.length ? lines : [''];
   }
 
@@ -883,22 +973,28 @@
       ctx.fillRect(fx, fy, 1.5, 1);
     }
 
-    // Header
+    // Header (RTL-aware)
+    const isRtl = document.documentElement.dir === 'rtl';
+    if ('direction' in ctx) ctx.direction = isRtl ? 'rtl' : 'ltr';
+    const edgeStart = isRtl ? px + paperW - innerPad : px + innerPad;
+    const edgeEnd = isRtl ? px + innerPad : px + paperW - innerPad;
+
     let cursorY = py + 32;
     ctx.fillStyle = isOff ? '#282623' : '#243935';
     ctx.font = `700 13px ${monoFont}`;
     ctx.textBaseline = 'top';
+    ctx.textAlign = isRtl ? 'right' : 'left';
     const kicker = (isOff ? t.receiptKickerOffDuty : t.receiptKickerProof).toUpperCase();
-    ctx.fillText(kicker, px + innerPad, cursorY);
+    ctx.fillText(kicker, edgeStart, cursorY);
 
-    ctx.textAlign = 'right';
+    ctx.textAlign = isRtl ? 'left' : 'right';
     ctx.fillStyle = '#6e675e';
     ctx.font = `11px ${monoFont}`;
-    ctx.fillText(slip.date, px + paperW - innerPad, cursorY);
+    ctx.fillText(slip.date, edgeEnd, cursorY);
     if (slip.code) {
-      ctx.fillText(slip.code, px + paperW - innerPad, cursorY + 15);
+      ctx.fillText(slip.code, edgeEnd, cursorY + 15);
     }
-    ctx.textAlign = 'left';
+    ctx.textAlign = isRtl ? 'right' : 'left';
 
     // Dashed rule
     cursorY += 42;
@@ -913,14 +1009,16 @@
 
     // Items
     cursorY += 20;
+    const itemTextX = isRtl ? edgeStart - 28 : edgeStart + 28;
     wrapped.forEach((lines, i) => {
       ctx.font = `12px ${monoFont}`;
       ctx.fillStyle = '#6e675e';
-      ctx.fillText(String(i + 1).padStart(2, '0'), px + innerPad, cursorY + 2);
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      ctx.fillText(String(i + 1).padStart(2, '0'), edgeStart, cursorY + 2);
       ctx.font = `15px ${monoFont}`;
       ctx.fillStyle = '#282623';
       lines.forEach(line => {
-        ctx.fillText(line, px + innerPad + 28, cursorY);
+        ctx.fillText(line, itemTextX, cursorY);
         cursorY += 24;
       });
       if (i < wrapped.length - 1) cursorY += 12;
@@ -940,16 +1038,17 @@
     const closingText = isOff ? t.closingOffDuty : t.closingProof;
     ctx.font = `500 16px ${serifFont}`;
     ctx.fillStyle = '#282623';
+    ctx.textAlign = isRtl ? 'right' : 'left';
     const closingLines = wrapCanvasText(ctx, closingText, paperW - innerPad * 2 - 102);
     const closingTop = cursorY + 34 - Math.max(0, closingLines.length - 1) * 9;
     closingLines.forEach((line, i) => {
-      ctx.fillText(line, px + innerPad, closingTop + i * 24);
+      ctx.fillText(line, edgeStart, closingTop + i * 24);
     });
 
     // Stamp seal
     const stampColor = isOff ? '#b33b2e' : '#314b46';
     const stampLabel = isOff ? t.stampOffDuty : t.stampProof;
-    const scx = px + paperW - innerPad - 40;
+    const scx = isRtl ? px + innerPad + 40 : px + paperW - innerPad - 40;
     const scy = cursorY + 48;
     ctx.save();
     ctx.translate(scx, scy);
@@ -1085,12 +1184,20 @@
     inp.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         event.preventDefault();
+        const hasItems = collectItems().length > 0;
         if (idx < inputs.length - 1 && inp.value.trim()) {
           inputs[idx + 1].focus();
-        } else if (state.mode === 'proof' && collectItems().length) {
+        } else if (state.mode === 'proof' && hasItems) {
           issueSlip();
-        } else if (state.mode === 'off-duty' && event.shiftKey && collectItems().length) {
-          issueSlip();
+        } else if (state.mode === 'off-duty' && hasItems) {
+          if (event.shiftKey) {
+            issueSlip();
+          } else {
+            el.stampBtn.focus({ preventScroll: false });
+            setHint(currentMessages().enterToStampHint, false, 3200);
+          }
+        } else if (!hasItems) {
+          setHint(currentMessages().needOneItem, true, 2600);
         }
       }
     });
@@ -1139,14 +1246,52 @@
     }
   });
 
-  el.tearBtn.addEventListener('click', tearActiveSlip);
-  el.savePngBtn.addEventListener('click', exportSlipPng);
+  el.tearBtn.addEventListener('click', () => tearActiveSlip(true));
+  el.savePngBtn.addEventListener('click', () => {
+    const slip = getActiveSlip();
+    if (!slip) return;
+    if (!slip.torn) {
+      tearActiveSlip(false);
+      clearTimeout(autoExportTimer);
+      autoExportTimer = setTimeout(() => {
+        exportSlipPng();
+      }, prefersReducedMotion() ? 0 : 260);
+    } else {
+      exportSlipPng();
+    }
+  });
   el.newSlipBtn.addEventListener('click', () => {
+    if (isFeeding) return;
+    activeSlipId = null;
+    renderActiveSlip(false);
+    renderSessionStrip();
     el.item1.focus({ preventScroll: false });
+    if (window.innerWidth < 860) {
+      el.item1.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    }
   });
 
+  function restoreClearedSession() {
+    if (!undoSnapshot) return;
+    state.slips = undoSnapshot.slips;
+    state.proofSeq = undoSnapshot.proofSeq;
+    state.proofSeqDate = undoSnapshot.proofSeqDate;
+    activeSlipId = undoSnapshot.activeSlipId;
+    undoSnapshot = null;
+    saveState();
+    renderActiveSlip(false);
+    renderSessionStrip();
+    showToast(currentMessages().restoredNotice);
+  }
+
   el.clearSessionBtn.addEventListener('click', () => {
-    if (isFeeding) return;
+    if (isFeeding || !state.slips.length) return;
+    undoSnapshot = {
+      slips: state.slips.slice(),
+      proofSeq: state.proofSeq,
+      proofSeqDate: state.proofSeqDate,
+      activeSlipId
+    };
     state.slips = [];
     state.proofSeq = 0;
     state.proofSeqDate = '';
@@ -1154,7 +1299,12 @@
     saveState();
     renderActiveSlip(false);
     renderSessionStrip();
-    showToast(currentMessages().clearedNotice);
+    const t = currentMessages();
+    showToast(t.clearedNotice, {
+      duration: 4500,
+      actionLabel: t.undo,
+      onAction: restoreClearedSession
+    });
   });
 
   function setClearOnClose(checked) {
@@ -1162,7 +1312,6 @@
     syncClearOnCloseUI();
     saveState();
   }
-  el.clearOnClose.addEventListener('change', () => setClearOnClose(el.clearOnClose.checked));
   el.prefClearOnClose.addEventListener('change', () => setClearOnClose(el.prefClearOnClose.checked));
 
   function setSoundEnabled(on) {
@@ -1172,7 +1321,6 @@
     saveState();
   }
   el.soundToggle.addEventListener('click', () => setSoundEnabled(!state.soundEnabled));
-  el.prefSound.addEventListener('change', () => setSoundEnabled(el.prefSound.checked));
 
   el.language.addEventListener('change', () => {
     const val = el.language.value;
@@ -1222,6 +1370,7 @@
     clearTimeout(feedTimer);
     clearTimeout(toastTimer);
     clearTimeout(hintTimer);
+    clearTimeout(autoExportTimer);
     closeAudio();
     if (state.clearOnClose) {
       state.draft = ['', '', ''];

@@ -78,7 +78,10 @@ const messages = {
     "prefsTitle": "Preferences",
     "moreApps": "View TaiOne’s other apps ↗",
     "fatalText": "Something unexpected happened.",
-    "fatalReset": "Reload"
+    "fatalReset": "Reload",
+    "undo": "Undo",
+    "restoredNotice": "Slips restored.",
+    "enterToStampHint": "Hold the stamp button (or Space) to print, or press Shift+Enter."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -157,7 +160,10 @@ const messages = {
     "prefsTitle": "偏好設定",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "fatalText": "發生未預期的錯誤。",
-    "fatalReset": "重新載入"
+    "fatalReset": "重新載入",
+    "undo": "復原",
+    "restoredNotice": "已復原紙條。",
+    "enterToStampHint": "長按蓋章鈕（或按住空白鍵）即可印出，Shift+Enter 可直接蓋章。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -236,7 +242,10 @@ const messages = {
     "prefsTitle": "偏好设置",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
     "fatalText": "发生了意外错误。",
-    "fatalReset": "重新加载"
+    "fatalReset": "重新加载",
+    "undo": "撤销",
+    "restoredNotice": "已恢复纸条。",
+    "enterToStampHint": "长按盖章按钮（或按住空格键）即可印出，Shift+Enter 可直接盖章。"
   },
   "ja": {
     "name": "日本語",
@@ -315,7 +324,10 @@ const messages = {
     "prefsTitle": "設定",
     "moreApps": "TaiOne の他のアプリを見る ↗",
     "fatalText": "予期しないエラーが発生しました。",
-    "fatalReset": "再読み込み"
+    "fatalReset": "再読み込み",
+    "undo": "元に戻す",
+    "restoredNotice": "伝票を元に戻しました。",
+    "enterToStampHint": "押印ボタン（またはスペースキー）を長押しして印刷、Shift+Enter でも印字できます。"
   },
   "ko": {
     "name": "한국어",
@@ -394,7 +406,10 @@ const messages = {
     "prefsTitle": "설정",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "fatalText": "예기치 않은 오류가 발생했습니다.",
-    "fatalReset": "새로고침"
+    "fatalReset": "새로고침",
+    "undo": "실행 취소",
+    "restoredNotice": "영수증을 복원했습니다.",
+    "enterToStampHint": "도장 버튼(또는 스페이스바)을 길게 눌러 인쇄하거나 Shift+Enter를 누르세요."
   },
   "es": {
     "name": "Español",
@@ -473,7 +488,10 @@ const messages = {
     "prefsTitle": "Preferencias",
     "moreApps": "Ver otras apps de TaiOne ↗",
     "fatalText": "Ocurrió un error inesperado.",
-    "fatalReset": "Recargar"
+    "fatalReset": "Recargar",
+    "undo": "Deshacer",
+    "restoredNotice": "Recibos restaurados.",
+    "enterToStampHint": "Mantén pulsado el sello (o Espacio) para imprimir, o pulsa Mayús+Intro."
   },
   "pt": {
     "name": "Português",
@@ -552,7 +570,10 @@ const messages = {
     "prefsTitle": "Preferências",
     "moreApps": "Ver outros apps de TaiOne ↗",
     "fatalText": "Algo inesperado aconteceu.",
-    "fatalReset": "Recarregar"
+    "fatalReset": "Recarregar",
+    "undo": "Desfazer",
+    "restoredNotice": "Recibos restaurados.",
+    "enterToStampHint": "Segure o botão de carimbo (ou Espaço) para imprimir, ou pressione Shift+Enter."
   },
   "fr": {
     "name": "Français",
@@ -631,7 +652,10 @@ const messages = {
     "prefsTitle": "Préférences",
     "moreApps": "Voir les autres applis de TaiOne ↗",
     "fatalText": "Une erreur inattendue est survenue.",
-    "fatalReset": "Recharger"
+    "fatalReset": "Recharger",
+    "undo": "Annuler",
+    "restoredNotice": "Tickets restaurés.",
+    "enterToStampHint": "Maintenez le tampon (ou Espace) pour imprimer, ou appuyez sur Maj+Entrée."
   },
   "de": {
     "name": "Deutsch",
@@ -710,7 +734,10 @@ const messages = {
     "prefsTitle": "Einstellungen",
     "moreApps": "Weitere Apps von TaiOne ↗",
     "fatalText": "Unerwarteter Fehler.",
-    "fatalReset": "Neu laden"
+    "fatalReset": "Neu laden",
+    "undo": "Rückgängig",
+    "restoredNotice": "Belege wiederhergestellt.",
+    "enterToStampHint": "Stempel-Taste (oder Leertaste) gedrückt halten, oder Umschalt+Eingabe drücken."
   },
   "it": {
     "name": "Italiano",
@@ -789,7 +816,10 @@ const messages = {
     "prefsTitle": "Preferenze",
     "moreApps": "Altre app di TaiOne ↗",
     "fatalText": "Si è verificato un errore imprevisto.",
-    "fatalReset": "Ricarica"
+    "fatalReset": "Ricarica",
+    "undo": "Annulla",
+    "restoredNotice": "Scontrini ripristinati.",
+    "enterToStampHint": "Tieni premuto il timbro (o Spazio) per stampare, oppure premi Maiusc+Invio."
   },
   "ru": {
     "name": "Русский",
@@ -868,7 +898,10 @@ const messages = {
     "prefsTitle": "Настройки",
     "moreApps": "Другие приложения TaiOne ↗",
     "fatalText": "Произошла непредвиденная ошибка.",
-    "fatalReset": "Перезагрузить"
+    "fatalReset": "Перезагрузить",
+    "undo": "Отменить",
+    "restoredNotice": "Чеки восстановлены.",
+    "enterToStampHint": "Удерживайте кнопку печати (или Пробел), либо нажмите Shift+Enter."
   },
   "tr": {
     "name": "Türkçe",
@@ -947,7 +980,10 @@ const messages = {
     "prefsTitle": "Tercihler",
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
     "fatalText": "Beklenmeyen bir hata oluştu.",
-    "fatalReset": "Yenile"
+    "fatalReset": "Yenile",
+    "undo": "Geri al",
+    "restoredNotice": "Fişler geri yüklendi.",
+    "enterToStampHint": "Yazdırmak için mühür düğmesini (veya Boşluk) basılı tutun ya da Shift+Enter tuşlayın."
   },
   "ar": {
     "name": "العربية",
@@ -1026,7 +1062,10 @@ const messages = {
     "prefsTitle": "التفضيلات",
     "moreApps": "تطبيقات TaiOne الأخرى ↗",
     "fatalText": "حدث خطأ غير متوقع.",
-    "fatalReset": "إعادة تحميل"
+    "fatalReset": "إعادة تحميل",
+    "undo": "تراجع",
+    "restoredNotice": "تمت استعادة الإيصالات.",
+    "enterToStampHint": "اضغط مطولاً على زر الختم (أو مسافة) للطباعة، أو اضغط Shift+Enter."
   },
   "hi": {
     "name": "हिन्दी",
@@ -1105,7 +1144,10 @@ const messages = {
     "prefsTitle": "पसंद",
     "moreApps": "TaiOne के अन्य ऐप ↗",
     "fatalText": "कोई अप्रत्याशित त्रुटि हुई।",
-    "fatalReset": "पुनः लोड करें"
+    "fatalReset": "पुनः लोड करें",
+    "undo": "पूर्ववत करें",
+    "restoredNotice": "पर्चियाँ पुनर्स्थापित हो गईं।",
+    "enterToStampHint": "प्रिंट करने के लिए स्टाम्प बटन (या स्पेस) दबाए रखें, या Shift+Enter दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -1184,7 +1226,10 @@ const messages = {
     "prefsTitle": "পছন্দ",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
     "fatalText": "অপ্রত্যাশিত ত্রুটি ঘটেছে।",
-    "fatalReset": "পুনরায় লোড"
+    "fatalReset": "পুনরায় লোড",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "restoredNotice": "স্লিপগুলো পুনরুদ্ধার হয়েছে।",
+    "enterToStampHint": "প্রিন্ট করতে স্ট্যাম্প বোতাম (বা স্পেস) চেপে ধরুন, অথবা Shift+Enter চাপুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1263,7 +1308,10 @@ const messages = {
     "prefsTitle": "Preferensi",
     "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
     "fatalText": "Terjadi kesalahan tak terduga.",
-    "fatalReset": "Muat ulang"
+    "fatalReset": "Muat ulang",
+    "undo": "Urungkan",
+    "restoredNotice": "Struk dipulihkan.",
+    "enterToStampHint": "Tahan tombol stempel (atau Spasi) untuk mencetak, atau tekan Shift+Enter."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1342,7 +1390,10 @@ const messages = {
     "prefsTitle": "Tùy chọn",
     "moreApps": "Xem ứng dụng khác của TaiOne ↗",
     "fatalText": "Đã xảy ra lỗi không mong muốn.",
-    "fatalReset": "Tải lại"
+    "fatalReset": "Tải lại",
+    "undo": "Hoàn tác",
+    "restoredNotice": "Đã khôi phục phiếu.",
+    "enterToStampHint": "Nhấn giữ nút đóng dấu (hoặc phím Cách) để in, hoặc nhấn Shift+Enter."
   },
   "th": {
     "name": "ไทย",
@@ -1421,7 +1472,10 @@ const messages = {
     "prefsTitle": "การตั้งค่า",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗",
     "fatalText": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
-    "fatalReset": "โหลดใหม่"
+    "fatalReset": "โหลดใหม่",
+    "undo": "เลิกทำ",
+    "restoredNotice": "กู้คืนใบเสร็จแล้ว",
+    "enterToStampHint": "กดปุ่มประทับตรา (หรือ Space) ค้างไว้เพื่อพิมพ์ หรือกด Shift+Enter"
   }
 };
 

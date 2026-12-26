@@ -31,7 +31,7 @@
     <header class="topbar">
       <div class="title-group">
         <h1 id="appTitle" data-text="appName">Off-Duty Slip</h1>
-        <span id="version" class="version-tag" dir="ltr">v001 · Beta <span class="author-by">by TaiOne</span></span>
+        <span id="version" class="version-tag" dir="ltr">v002 · Beta <span class="author-by">by TaiOne</span></span>
       </div>
       <div class="header-actions">
         <select id="language" aria-label="Language"></select>
@@ -72,10 +72,6 @@
 
           <div class="action-dock">
             <button id="stampBtn" type="button" class="stamp-trigger" aria-describedby="stampHint">
-              <svg class="stamp-progress-ring" viewBox="0 0 100 100" aria-hidden="true">
-                <circle class="ring-track" cx="50" cy="50" r="46"></circle>
-                <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="46"></circle>
-              </svg>
               <span class="stamp-seal-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
@@ -91,10 +87,7 @@
           </div>
 
           <div class="printer-footer">
-            <label class="privacy-toggle" for="clearOnClose">
-              <input id="clearOnClose" type="checkbox">
-              <span data-text="clearOnCloseLabel">Clear on tab close</span>
-            </label>
+            <p class="privacy-note" data-text="privacyNote">No streaks. Stored locally only. Never uploaded.</p>
             <button id="soundToggle" type="button" class="subtle-toggle" aria-pressed="true">
               <svg id="soundIconOn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
@@ -109,7 +102,6 @@
             </button>
           </div>
         </div>
-        <p class="privacy-note" data-text="privacyNote">No streaks. Stored locally only. Never uploaded.</p>
       </section>
 
       <section class="tray-panel" aria-label="Printed thermal slip">
@@ -165,7 +157,7 @@
             </svg>
             <span data-text="tearOff">Tear off slip</span>
           </button>
-          <button id="savePngBtn" type="button" class="action-btn action-primary" hidden>
+          <button id="savePngBtn" type="button" class="action-btn action-primary">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12"></path>
               <path d="M7 10l5 5 5-5"></path>
@@ -186,7 +178,7 @@
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
@@ -221,10 +213,6 @@
         <input id="prefClearOnClose" type="checkbox">
         <span data-text="clearOnCloseLabel">Clear on tab close</span>
       </label>
-      <label class="help-pref-row" for="prefSound">
-        <input id="prefSound" type="checkbox" checked>
-        <span data-text="prefSoundLabel">Paper feed &amp; tear sound</span>
-      </label>
       <p class="help-muted" data-text="soundNote"></p>
     </div>
 
@@ -256,7 +244,7 @@
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View TaiOne’s other apps ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=off-duty-slip&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=off-duty-slip&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>

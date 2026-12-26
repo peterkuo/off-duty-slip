@@ -43,7 +43,8 @@ test('one portable file with same version, full license, and approved footer lin
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   assert.match(html, /id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"/);
-  assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=off-duty-slip&amp;v=v001&amp;lang=en"/);
+  const rel = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
+  assert.match(html, new RegExp(`id="feedback" href="https://peterkuo\\.github\\.io/webApps/feedback/\\?app=off-duty-slip&amp;v=${rel}&amp;lang=en"`));
   const stripped = html
     .replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/g, '')
     .replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
@@ -368,7 +369,9 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
 
 test('app.js enforces zero streak logic and archive-safe localStorage calls', () => {
   const app = read('app.js');
+  const rel = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
   assert.doesNotMatch(app, /\bstreak\b|\bsessionStorage\b|\bindexedDB\b|localStorage\.clear\(|Object\.keys\(\s*localStorage/i);
-  assert.match(read('index.html'), /id="version"[^>]*>v001 · Beta/);
+  assert.match(read('index.html'), new RegExp(`id="version"[^>]*>${rel} · Beta`));
   assert.match(read('index.html'), /by TaiOne/);
+  assert.match(read('index.html'), /id="toast"[^>]*popover="manual"/);
 });

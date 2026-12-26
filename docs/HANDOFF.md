@@ -1,6 +1,6 @@
 # 專案交接（off-duty-slip · 今日免責單）
 
-> 最後更新：2026-12-25｜目前版本：`v001 · Beta`
+> 最後更新：2026-12-26｜目前版本：`v002 · Beta`
 
 ## 目標與使用情境
 復古凸版熱感應小票機，專為不想被「連續天數」與說教雞湯綁架的人設計。
@@ -10,14 +10,14 @@
 
 ## 使用者已確認的偏好、專案例外及原因
 - 由總控對話全權授權自主設計、實作、驗收、本機提交、發布 GitHub Pages、送入公開目錄投遞箱並收尾。
-- 首版標記 `v001 · Beta`（`version.js` 維持 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta by TaiOne`）。
+- 首版標記 `v001 · Beta`，現行版本為 `v002 · Beta`（`version.js` 為 `const RELEASE = 'v002';`，頁首顯示 `v002 · Beta by TaiOne`）。
 - 嚴守 `TASTE.md`：暖米灰手作紙本低彩度質感、朱紅 `#b33b2e`／苔墨 `#314b46` 雙色節制點綴、無 emoji 主介面圖示、無廉價雞湯與說教、手機單手拇指友善（主按鈕 ≥ 76px 高、所有控制項 ≥ 44px）、分享鈕（R053）收於「？」說明頁頂端（僅分享空白網址）。
 - 語系：`zh-TW` 與 `en` 為完整精雕文案，其餘 16 語系同步補齊完整系統說明／安裝／更新／歷史版本外殼及對應介面鍵值（共 18 語系）。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `app.js`：主頁面、紙感與鋸齒視覺、雙模式狀態機、長按蓋章、Web Audio 走紙／撕紙合成音效、2x Canvas PNG 匯出與錯誤逃生出口。
 - `locales.js`：18 語系字典與 `detectLanguage`（`?lang=` > 手動選單 > `navigator.languages[0]` > `en`）。
-- `version.js`：`const RELEASE = 'v001';`（版本唯一來源）。
+- `version.js`：`const RELEASE = 'v002';`（版本唯一來源）。
 - `sw.js` / `site.js` / `download.js` / `versions.js`：獨立瀏覽器／主畫面雙快取隔離（含 R037 `from=webApps` 入口辨識）、GoatCounter 線上匿名瀏覽統計（`/off-duty-slip/`）、`Ctrl/⌘+S` 離線下載與歷史版本按需載入。
 - 資料保存：僅用 `localStorage.getItem` / `setItem` / `removeItem`（全包 `try/catch`、`schemaVersion: 1`），鍵為 `off-duty-slip:state:v1` 與 `off-duty-slip:lang`；開啟「關頁自動清空」後僅將內容留在記憶體，關閉／重載即清空。
 
@@ -27,6 +27,11 @@
 - 授權：MIT License，著作權 `© 2026 TaiOne`。詳見 [RIGHTS.md](RIGHTS.md)。
 
 ## 本次更新的通用偏好與範本同步狀態
+- 2026-12-26（`v002 · Beta`）：依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 全量修繕：
+  1. **Canvas PNG 英文斷詞與 RTL 鏡像排版**：重寫 `wrapCanvasText()` 優先於空白／連字號斷詞（超寬長字與 CJK 自動退回逐字拆行），`exportSlipPng()` 偵測 `dir="rtl"` 鏡像翻轉 kicker、日期／編號、項目列、結語與印章座標。
+  2. **流程接實與 R098/R099/R100 基準**：`#newSlipBtn` 改為收合當前紙條回待機托盤並聚焦 `#item1`；`#clearSessionBtn` 改為 4.5 秒 Top Layer Popover Toast 附「復原（Undo）」鍵（18 語系同步補齊 `undo`、`restoredNotice`、`enterToStampHint`）；`.session-chip` 補上 6px 朱紅／苔墨模式色點並升級至 44px 熱區；未撕紙時亦顯示低調線框「存成 PNG」，點擊自動補完撕紙動畫與音效再匯出。
+  3. **80/20 減法與鍵盤流**：消除主頁與「？」設定雙胞胎（主頁僅留音效開關與精簡隱私行，「關頁自動清空」專留「？」偏好設定）；移除 `#stampBtn` 冗餘 SVG 圓環進度條僅保留底層橫向推進；補齊 `off-duty` 模式末欄按 `Enter` 導向 `#stampBtn` 與輕提示。
+  4. **重建與驗收**：版號升至 `v002`，執行 `node tools/offline.mjs` 重建 `offline.html`，通過 `tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs`（0 error / 0 warn）與 `stability-smoke.mjs`（5/5 gates PASS）。
 - 2026-12-25：以 `webapp-kit` 最新範本與 `TASTE.md` v1 初始化 `.webapp-kit` 基準與 `docs/WEBAPP-RULES.md`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態

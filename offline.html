@@ -435,38 +435,6 @@ body[data-mode="proof"] .stamp-trigger:hover:not(:disabled) {
   border-color: #2a423d;
 }
 
-.stamp-progress-ring {
-  position: absolute;
-  inset-inline-end: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  pointer-events: none;
-  opacity: 0.92;
-}
-
-.ring-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.24);
-  stroke-width: 6;
-}
-
-.ring-fill {
-  fill: none;
-  stroke: #fdfaf5;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 289.03;
-  stroke-dashoffset: 289.03;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-
-body[data-mode="proof"] .stamp-progress-ring {
-  display: none;
-}
-
 .stamp-seal-icon {
   width: 38px;
   height: 38px;
@@ -484,11 +452,6 @@ body[data-mode="proof"] .stamp-progress-ring {
   gap: 2px;
   min-width: 0;
   flex: 1 1 auto;
-  padding-inline-end: 36px;
-}
-
-body[data-mode="proof"] .stamp-copy {
-  padding-inline-end: 0;
 }
 
 .stamp-copy strong {
@@ -569,11 +532,12 @@ body[data-mode="proof"] .privacy-toggle input[type="checkbox"] {
   background: var(--paper);
 }
 
-.privacy-note {
+.printer-footer .privacy-note {
   margin: 0;
   font-size: 0.82rem;
   color: var(--ink-muted);
-  padding-inline: 6px;
+  flex: 1 1 160px;
+  padding-inline: 2px;
 }
 
 /* Right Panel: Slot & Printed Paper Tray */
@@ -939,14 +903,15 @@ html[dir="rtl"] .receipt-meta {
 }
 
 .action-primary {
-  background: var(--ink);
+  background: var(--paper);
   border-color: var(--ink);
-  color: #faf7f0;
+  color: var(--ink);
 }
 
 .action-primary:hover:not(:disabled) {
-  background: #3d3a35;
-  border-color: #3d3a35;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #faf7f0;
 }
 
 /* Session Strip */
@@ -979,15 +944,31 @@ html[dir="rtl"] .receipt-meta {
 }
 
 .session-chip {
-  min-height: 36px;
-  min-width: 44px;
-  padding: 4px 10px;
+  min-height: var(--tap-min);
+  min-width: 48px;
+  padding: 4px 11px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   border-radius: 99px;
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.session-chip.is-proof .chip-dot {
+  background: var(--proof);
 }
 
 .session-chip.is-active {
@@ -1017,37 +998,69 @@ html[dir="rtl"] .receipt-meta {
   color: var(--accent-deep);
 }
 
-/* Toast */
+/* Toast (Top Layer popover + Undo support) */
 .toast {
   position: fixed;
+  inset: auto;
   inset-inline-start: 50%;
   bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  border: 0;
   transform: translateX(-50%) translateY(10px);
   background: var(--ink);
   color: #faf7f0;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-radius: 99px;
   font-size: 0.9rem;
   line-height: 1.3;
-  max-width: min(92vw, 24rem);
+  max-width: min(92vw, 26rem);
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, transform 180ms ease;
   z-index: 40;
+  box-shadow: 0 10px 24px rgba(24, 21, 18, 0.28);
+}
+
+.toast[popover]:not(:popover-open) {
+  display: none;
 }
 
 html[dir="rtl"] .toast {
   transform: translateX(50%) translateY(10px);
 }
 
-.toast.is-visible {
+.toast.is-visible,
+.toast:popover-open {
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
 
-html[dir="rtl"] .toast.is-visible {
+html[dir="rtl"] .toast.is-visible,
+html[dir="rtl"] .toast:popover-open {
   transform: translateX(50%) translateY(0);
+}
+
+.toast-undo-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid rgba(250, 247, 240, 0.45);
+  background: rgba(250, 247, 240, 0.14);
+  color: #faf7f0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toast-undo-btn:hover:not(:disabled) {
+  background: rgba(250, 247, 240, 0.26);
+  border-color: rgba(250, 247, 240, 0.72);
 }
 
 /* Help Dialog */
@@ -1369,7 +1382,7 @@ pre {
     <header class="topbar">
       <div class="title-group">
         <h1 id="appTitle" data-text="appName">Off-Duty Slip</h1>
-        <span id="version" class="version-tag" dir="ltr">v001 · Beta <span class="author-by">by TaiOne</span></span>
+        <span id="version" class="version-tag" dir="ltr">v002 · Beta <span class="author-by">by TaiOne</span></span>
       </div>
       <div class="header-actions">
         <select id="language" aria-label="Language"></select>
@@ -1410,10 +1423,6 @@ pre {
 
           <div class="action-dock">
             <button id="stampBtn" type="button" class="stamp-trigger" aria-describedby="stampHint">
-              <svg class="stamp-progress-ring" viewBox="0 0 100 100" aria-hidden="true">
-                <circle class="ring-track" cx="50" cy="50" r="46"></circle>
-                <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="46"></circle>
-              </svg>
               <span class="stamp-seal-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
@@ -1429,10 +1438,7 @@ pre {
           </div>
 
           <div class="printer-footer">
-            <label class="privacy-toggle" for="clearOnClose">
-              <input id="clearOnClose" type="checkbox">
-              <span data-text="clearOnCloseLabel">Clear on tab close</span>
-            </label>
+            <p class="privacy-note" data-text="privacyNote">No streaks. Stored locally only. Never uploaded.</p>
             <button id="soundToggle" type="button" class="subtle-toggle" aria-pressed="true">
               <svg id="soundIconOn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
@@ -1447,7 +1453,6 @@ pre {
             </button>
           </div>
         </div>
-        <p class="privacy-note" data-text="privacyNote">No streaks. Stored locally only. Never uploaded.</p>
       </section>
 
       <section class="tray-panel" aria-label="Printed thermal slip">
@@ -1503,7 +1508,7 @@ pre {
             </svg>
             <span data-text="tearOff">Tear off slip</span>
           </button>
-          <button id="savePngBtn" type="button" class="action-btn action-primary" hidden>
+          <button id="savePngBtn" type="button" class="action-btn action-primary">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12"></path>
               <path d="M7 10l5 5 5-5"></path>
@@ -1524,7 +1529,7 @@ pre {
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
@@ -1559,10 +1564,6 @@ pre {
         <input id="prefClearOnClose" type="checkbox">
         <span data-text="clearOnCloseLabel">Clear on tab close</span>
       </label>
-      <label class="help-pref-row" for="prefSound">
-        <input id="prefSound" type="checkbox" checked>
-        <span data-text="prefSoundLabel">Paper feed &amp; tear sound</span>
-      </label>
       <p class="help-muted" data-text="soundNote"></p>
     </div>
 
@@ -1572,7 +1573,7 @@ pre {
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View TaiOne’s other apps ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=off-duty-slip&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=off-duty-slip&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -1598,7 +1599,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1681,7 +1682,10 @@ const messages = {
     "prefsTitle": "Preferences",
     "moreApps": "View TaiOne’s other apps ↗",
     "fatalText": "Something unexpected happened.",
-    "fatalReset": "Reload"
+    "fatalReset": "Reload",
+    "undo": "Undo",
+    "restoredNotice": "Slips restored.",
+    "enterToStampHint": "Hold the stamp button (or Space) to print, or press Shift+Enter."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1760,7 +1764,10 @@ const messages = {
     "prefsTitle": "偏好設定",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "fatalText": "發生未預期的錯誤。",
-    "fatalReset": "重新載入"
+    "fatalReset": "重新載入",
+    "undo": "復原",
+    "restoredNotice": "已復原紙條。",
+    "enterToStampHint": "長按蓋章鈕（或按住空白鍵）即可印出，Shift+Enter 可直接蓋章。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1839,7 +1846,10 @@ const messages = {
     "prefsTitle": "偏好设置",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
     "fatalText": "发生了意外错误。",
-    "fatalReset": "重新加载"
+    "fatalReset": "重新加载",
+    "undo": "撤销",
+    "restoredNotice": "已恢复纸条。",
+    "enterToStampHint": "长按盖章按钮（或按住空格键）即可印出，Shift+Enter 可直接盖章。"
   },
   "ja": {
     "name": "日本語",
@@ -1918,7 +1928,10 @@ const messages = {
     "prefsTitle": "設定",
     "moreApps": "TaiOne の他のアプリを見る ↗",
     "fatalText": "予期しないエラーが発生しました。",
-    "fatalReset": "再読み込み"
+    "fatalReset": "再読み込み",
+    "undo": "元に戻す",
+    "restoredNotice": "伝票を元に戻しました。",
+    "enterToStampHint": "押印ボタン（またはスペースキー）を長押しして印刷、Shift+Enter でも印字できます。"
   },
   "ko": {
     "name": "한국어",
@@ -1997,7 +2010,10 @@ const messages = {
     "prefsTitle": "설정",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "fatalText": "예기치 않은 오류가 발생했습니다.",
-    "fatalReset": "새로고침"
+    "fatalReset": "새로고침",
+    "undo": "실행 취소",
+    "restoredNotice": "영수증을 복원했습니다.",
+    "enterToStampHint": "도장 버튼(또는 스페이스바)을 길게 눌러 인쇄하거나 Shift+Enter를 누르세요."
   },
   "es": {
     "name": "Español",
@@ -2076,7 +2092,10 @@ const messages = {
     "prefsTitle": "Preferencias",
     "moreApps": "Ver otras apps de TaiOne ↗",
     "fatalText": "Ocurrió un error inesperado.",
-    "fatalReset": "Recargar"
+    "fatalReset": "Recargar",
+    "undo": "Deshacer",
+    "restoredNotice": "Recibos restaurados.",
+    "enterToStampHint": "Mantén pulsado el sello (o Espacio) para imprimir, o pulsa Mayús+Intro."
   },
   "pt": {
     "name": "Português",
@@ -2155,7 +2174,10 @@ const messages = {
     "prefsTitle": "Preferências",
     "moreApps": "Ver outros apps de TaiOne ↗",
     "fatalText": "Algo inesperado aconteceu.",
-    "fatalReset": "Recarregar"
+    "fatalReset": "Recarregar",
+    "undo": "Desfazer",
+    "restoredNotice": "Recibos restaurados.",
+    "enterToStampHint": "Segure o botão de carimbo (ou Espaço) para imprimir, ou pressione Shift+Enter."
   },
   "fr": {
     "name": "Français",
@@ -2234,7 +2256,10 @@ const messages = {
     "prefsTitle": "Préférences",
     "moreApps": "Voir les autres applis de TaiOne ↗",
     "fatalText": "Une erreur inattendue est survenue.",
-    "fatalReset": "Recharger"
+    "fatalReset": "Recharger",
+    "undo": "Annuler",
+    "restoredNotice": "Tickets restaurés.",
+    "enterToStampHint": "Maintenez le tampon (ou Espace) pour imprimer, ou appuyez sur Maj+Entrée."
   },
   "de": {
     "name": "Deutsch",
@@ -2313,7 +2338,10 @@ const messages = {
     "prefsTitle": "Einstellungen",
     "moreApps": "Weitere Apps von TaiOne ↗",
     "fatalText": "Unerwarteter Fehler.",
-    "fatalReset": "Neu laden"
+    "fatalReset": "Neu laden",
+    "undo": "Rückgängig",
+    "restoredNotice": "Belege wiederhergestellt.",
+    "enterToStampHint": "Stempel-Taste (oder Leertaste) gedrückt halten, oder Umschalt+Eingabe drücken."
   },
   "it": {
     "name": "Italiano",
@@ -2392,7 +2420,10 @@ const messages = {
     "prefsTitle": "Preferenze",
     "moreApps": "Altre app di TaiOne ↗",
     "fatalText": "Si è verificato un errore imprevisto.",
-    "fatalReset": "Ricarica"
+    "fatalReset": "Ricarica",
+    "undo": "Annulla",
+    "restoredNotice": "Scontrini ripristinati.",
+    "enterToStampHint": "Tieni premuto il timbro (o Spazio) per stampare, oppure premi Maiusc+Invio."
   },
   "ru": {
     "name": "Русский",
@@ -2471,7 +2502,10 @@ const messages = {
     "prefsTitle": "Настройки",
     "moreApps": "Другие приложения TaiOne ↗",
     "fatalText": "Произошла непредвиденная ошибка.",
-    "fatalReset": "Перезагрузить"
+    "fatalReset": "Перезагрузить",
+    "undo": "Отменить",
+    "restoredNotice": "Чеки восстановлены.",
+    "enterToStampHint": "Удерживайте кнопку печати (или Пробел), либо нажмите Shift+Enter."
   },
   "tr": {
     "name": "Türkçe",
@@ -2550,7 +2584,10 @@ const messages = {
     "prefsTitle": "Tercihler",
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
     "fatalText": "Beklenmeyen bir hata oluştu.",
-    "fatalReset": "Yenile"
+    "fatalReset": "Yenile",
+    "undo": "Geri al",
+    "restoredNotice": "Fişler geri yüklendi.",
+    "enterToStampHint": "Yazdırmak için mühür düğmesini (veya Boşluk) basılı tutun ya da Shift+Enter tuşlayın."
   },
   "ar": {
     "name": "العربية",
@@ -2629,7 +2666,10 @@ const messages = {
     "prefsTitle": "التفضيلات",
     "moreApps": "تطبيقات TaiOne الأخرى ↗",
     "fatalText": "حدث خطأ غير متوقع.",
-    "fatalReset": "إعادة تحميل"
+    "fatalReset": "إعادة تحميل",
+    "undo": "تراجع",
+    "restoredNotice": "تمت استعادة الإيصالات.",
+    "enterToStampHint": "اضغط مطولاً على زر الختم (أو مسافة) للطباعة، أو اضغط Shift+Enter."
   },
   "hi": {
     "name": "हिन्दी",
@@ -2708,7 +2748,10 @@ const messages = {
     "prefsTitle": "पसंद",
     "moreApps": "TaiOne के अन्य ऐप ↗",
     "fatalText": "कोई अप्रत्याशित त्रुटि हुई।",
-    "fatalReset": "पुनः लोड करें"
+    "fatalReset": "पुनः लोड करें",
+    "undo": "पूर्ववत करें",
+    "restoredNotice": "पर्चियाँ पुनर्स्थापित हो गईं।",
+    "enterToStampHint": "प्रिंट करने के लिए स्टाम्प बटन (या स्पेस) दबाए रखें, या Shift+Enter दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -2787,7 +2830,10 @@ const messages = {
     "prefsTitle": "পছন্দ",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
     "fatalText": "অপ্রত্যাশিত ত্রুটি ঘটেছে।",
-    "fatalReset": "পুনরায় লোড"
+    "fatalReset": "পুনরায় লোড",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "restoredNotice": "স্লিপগুলো পুনরুদ্ধার হয়েছে।",
+    "enterToStampHint": "প্রিন্ট করতে স্ট্যাম্প বোতাম (বা স্পেস) চেপে ধরুন, অথবা Shift+Enter চাপুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2866,7 +2912,10 @@ const messages = {
     "prefsTitle": "Preferensi",
     "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
     "fatalText": "Terjadi kesalahan tak terduga.",
-    "fatalReset": "Muat ulang"
+    "fatalReset": "Muat ulang",
+    "undo": "Urungkan",
+    "restoredNotice": "Struk dipulihkan.",
+    "enterToStampHint": "Tahan tombol stempel (atau Spasi) untuk mencetak, atau tekan Shift+Enter."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2945,7 +2994,10 @@ const messages = {
     "prefsTitle": "Tùy chọn",
     "moreApps": "Xem ứng dụng khác của TaiOne ↗",
     "fatalText": "Đã xảy ra lỗi không mong muốn.",
-    "fatalReset": "Tải lại"
+    "fatalReset": "Tải lại",
+    "undo": "Hoàn tác",
+    "restoredNotice": "Đã khôi phục phiếu.",
+    "enterToStampHint": "Nhấn giữ nút đóng dấu (hoặc phím Cách) để in, hoặc nhấn Shift+Enter."
   },
   "th": {
     "name": "ไทย",
@@ -3024,7 +3076,10 @@ const messages = {
     "prefsTitle": "การตั้งค่า",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗",
     "fatalText": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
-    "fatalReset": "โหลดใหม่"
+    "fatalReset": "โหลดใหม่",
+    "undo": "เลิกทำ",
+    "restoredNotice": "กู้คืนใบเสร็จแล้ว",
+    "enterToStampHint": "กดปุ่มประทับตรา (หรือ Space) ค้างไว้เพื่อพิมพ์ หรือกด Shift+Enter"
   }
 };
 
@@ -3055,7 +3110,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const SCHEMA_VERSION = 1;
   const HOLD_MS = 620;
   const MAX_SESSION_SLIPS = 12;
-  const RING_CIRCUMFERENCE = 289.03;
   const STAGE_LABEL = 'Beta';
   const FEEDBACK_BASE = 'https://peterkuo.github.io/webApps/feedback/';
 
@@ -3275,11 +3329,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     item2: document.getElementById('item2'),
     item3: document.getElementById('item3'),
     stampBtn: document.getElementById('stampBtn'),
-    ringFill: document.getElementById('ringFill'),
     stampLabel: document.getElementById('stampLabel'),
     stampSub: document.getElementById('stampSub'),
     stampHint: document.getElementById('stampHint'),
-    clearOnClose: document.getElementById('clearOnClose'),
     soundToggle: document.getElementById('soundToggle'),
     soundIconOn: document.getElementById('soundIconOn'),
     soundIconOff: document.getElementById('soundIconOff'),
@@ -3305,7 +3357,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     toast: document.getElementById('toast'),
     shareBtn: document.getElementById('shareBtn'),
     prefClearOnClose: document.getElementById('prefClearOnClose'),
-    prefSound: document.getElementById('prefSound'),
     moreApps: document.getElementById('moreApps'),
     feedback: document.getElementById('feedback')
   };
@@ -3321,6 +3372,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let holdStart = 0;
   let isHolding = false;
   let holdCompleted = false;
+  let undoSnapshot = null;
+  let autoExportTimer = null;
 
   // Exposed for site.js manual update guard so work in progress is never interrupted.
   window.__offDutyCanUpdate = () =>
@@ -3467,13 +3520,43 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // --- UI Helpers ---
-  function showToast(text) {
+  function hideToast() {
     clearTimeout(toastTimer);
-    el.toast.textContent = text;
+    el.toast.classList.remove('is-visible');
+    if (typeof el.toast.hidePopover === 'function') {
+      try {
+        if (el.toast.matches(':popover-open')) el.toast.hidePopover();
+      } catch { /* ignore */ }
+    }
+  }
+
+  function showToast(text, options = {}) {
+    clearTimeout(toastTimer);
+    const { duration = 2000, actionLabel = '', onAction = null } = options;
+    el.toast.replaceChildren();
+    const msg = document.createElement('span');
+    msg.textContent = text;
+    el.toast.append(msg);
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo-btn';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        hideToast();
+        onAction();
+      });
+      el.toast.append(btn);
+    }
+    if (typeof el.toast.showPopover === 'function') {
+      try {
+        if (!el.toast.matches(':popover-open')) el.toast.showPopover();
+      } catch { /* ignore */ }
+    }
     el.toast.classList.add('is-visible');
     toastTimer = setTimeout(() => {
-      el.toast.classList.remove('is-visible');
-    }, 1850);
+      hideToast();
+    }, duration);
   }
 
   function setHint(text, isWarn = false, autoClearMs = 0) {
@@ -3584,12 +3667,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el.soundIconOn.hidden = !on;
     el.soundIconOff.hidden = on;
     el.soundLabel.textContent = on ? t.soundOn : t.soundOff;
-    el.prefSound.checked = on;
   }
 
   function syncClearOnCloseUI() {
     const enabled = Boolean(state.clearOnClose);
-    el.clearOnClose.checked = enabled;
     el.prefClearOnClose.checked = enabled;
   }
 
@@ -3647,7 +3728,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el.receiptWrapper.classList.toggle('is-torn', slip.torn);
     el.tearBtn.hidden = slip.torn;
-    el.savePngBtn.hidden = !slip.torn;
+    el.savePngBtn.hidden = false;
     el.newSlipBtn.hidden = !slip.torn;
 
     if (animateFeed && !prefersReducedMotion()) {
@@ -3677,9 +3758,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       btn.className = 'session-chip' +
         (slip.mode === 'proof' ? ' is-proof' : '') +
         (slip.id === activeSlipId ? ' is-active' : '');
-      btn.textContent = slip.mode === 'proof' && slip.code
+      const dot = document.createElement('span');
+      dot.className = 'chip-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const num = document.createElement('span');
+      num.textContent = slip.mode === 'proof' && slip.code
         ? slip.code.slice(-2)
         : String(state.slips.length - idx).padStart(2, '0');
+      btn.append(dot, num);
       btn.setAttribute('aria-label', `${slip.date} ${slip.items[0]}`);
       btn.addEventListener('click', () => {
         if (isFeeding) return;
@@ -3719,6 +3805,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
 
     isFeeding = true;
+    undoSnapshot = null;
     el.stampBtn.disabled = true;
     el.slotLed.classList.add('is-busy');
     setHint('');
@@ -3756,13 +3843,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     holdRaf = null;
     el.stampBtn.classList.remove('is-holding');
     el.stampBtn.style.setProperty('--hold-progress', '0');
-    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
   }
 
   function updateHoldVisual(progress) {
     const p = Math.max(0, Math.min(1, progress));
     el.stampBtn.style.setProperty('--hold-progress', p.toFixed(3));
-    el.ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - p));
   }
 
   function beginHold() {
@@ -3804,9 +3889,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // --- Tear & PNG Export ---
-  function tearActiveSlip() {
+  function tearActiveSlip(focusSave = true) {
     const slip = getActiveSlip();
-    if (!slip || slip.torn) return;
+    if (!slip || slip.torn) return false;
     slip.torn = true;
     saveState();
     playPaperTear();
@@ -3814,22 +3899,82 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       try { navigator.vibrate([12, 24, 10]); } catch { /* ignore */ }
     }
     renderActiveSlip(false);
-    el.savePngBtn.focus({ preventScroll: true });
+    if (focusSave) el.savePngBtn.focus({ preventScroll: true });
+    return true;
   }
 
-  function wrapCanvasText(ctx, text, maxWidth) {
-    const lines = [];
+  function breakLongToken(ctx, token, maxWidth) {
+    const parts = [];
     let current = '';
-    for (const char of Array.from(text)) {
-      const test = current + char;
+    for (const ch of Array.from(token)) {
+      const test = current + ch;
       if (current && ctx.measureText(test).width > maxWidth) {
-        lines.push(current);
-        current = char;
+        parts.push(current);
+        current = ch;
       } else {
         current = test;
       }
     }
-    if (current) lines.push(current);
+    if (current) parts.push(current);
+    return parts;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const trimmed = String(text ?? '').trim();
+    if (!trimmed) return [''];
+    // Split on whitespace while keeping hyphenated breaks intact for Latin/European words.
+    const rawTokens = trimmed.split(/(\s+)/).filter(Boolean);
+    const tokens = [];
+    for (const tok of rawTokens) {
+      if (/^\s+$/.test(tok)) {
+        tokens.push(' ');
+      } else if (tok.includes('-') && tok.length > 1) {
+        const segs = tok.split('-');
+        segs.forEach((seg, i) => {
+          const piece = i < segs.length - 1 ? seg + '-' : seg;
+          if (piece) tokens.push(piece);
+        });
+      } else {
+        tokens.push(tok);
+      }
+    }
+
+    const lines = [];
+    let current = '';
+    for (const tok of tokens) {
+      if (tok === ' ') {
+        if (!current) continue;
+        if (ctx.measureText(current + ' ').width <= maxWidth) {
+          current += ' ';
+        } else {
+          lines.push(current.trimEnd());
+          current = '';
+        }
+        continue;
+      }
+
+      const candidate = current + tok;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+        continue;
+      }
+
+      if (current.trimEnd()) {
+        lines.push(current.trimEnd());
+        current = '';
+      }
+
+      if (ctx.measureText(tok).width <= maxWidth) {
+        current = tok;
+      } else {
+        const broken = breakLongToken(ctx, tok, maxWidth);
+        for (let i = 0; i < broken.length - 1; i++) {
+          lines.push(broken[i]);
+        }
+        current = broken[broken.length - 1] || '';
+      }
+    }
+    if (current.trimEnd()) lines.push(current.trimEnd());
     return lines.length ? lines : [''];
   }
 
@@ -3932,22 +4077,28 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       ctx.fillRect(fx, fy, 1.5, 1);
     }
 
-    // Header
+    // Header (RTL-aware)
+    const isRtl = document.documentElement.dir === 'rtl';
+    if ('direction' in ctx) ctx.direction = isRtl ? 'rtl' : 'ltr';
+    const edgeStart = isRtl ? px + paperW - innerPad : px + innerPad;
+    const edgeEnd = isRtl ? px + innerPad : px + paperW - innerPad;
+
     let cursorY = py + 32;
     ctx.fillStyle = isOff ? '#282623' : '#243935';
     ctx.font = `700 13px ${monoFont}`;
     ctx.textBaseline = 'top';
+    ctx.textAlign = isRtl ? 'right' : 'left';
     const kicker = (isOff ? t.receiptKickerOffDuty : t.receiptKickerProof).toUpperCase();
-    ctx.fillText(kicker, px + innerPad, cursorY);
+    ctx.fillText(kicker, edgeStart, cursorY);
 
-    ctx.textAlign = 'right';
+    ctx.textAlign = isRtl ? 'left' : 'right';
     ctx.fillStyle = '#6e675e';
     ctx.font = `11px ${monoFont}`;
-    ctx.fillText(slip.date, px + paperW - innerPad, cursorY);
+    ctx.fillText(slip.date, edgeEnd, cursorY);
     if (slip.code) {
-      ctx.fillText(slip.code, px + paperW - innerPad, cursorY + 15);
+      ctx.fillText(slip.code, edgeEnd, cursorY + 15);
     }
-    ctx.textAlign = 'left';
+    ctx.textAlign = isRtl ? 'right' : 'left';
 
     // Dashed rule
     cursorY += 42;
@@ -3962,14 +4113,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     // Items
     cursorY += 20;
+    const itemTextX = isRtl ? edgeStart - 28 : edgeStart + 28;
     wrapped.forEach((lines, i) => {
       ctx.font = `12px ${monoFont}`;
       ctx.fillStyle = '#6e675e';
-      ctx.fillText(String(i + 1).padStart(2, '0'), px + innerPad, cursorY + 2);
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      ctx.fillText(String(i + 1).padStart(2, '0'), edgeStart, cursorY + 2);
       ctx.font = `15px ${monoFont}`;
       ctx.fillStyle = '#282623';
       lines.forEach(line => {
-        ctx.fillText(line, px + innerPad + 28, cursorY);
+        ctx.fillText(line, itemTextX, cursorY);
         cursorY += 24;
       });
       if (i < wrapped.length - 1) cursorY += 12;
@@ -3989,16 +4142,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const closingText = isOff ? t.closingOffDuty : t.closingProof;
     ctx.font = `500 16px ${serifFont}`;
     ctx.fillStyle = '#282623';
+    ctx.textAlign = isRtl ? 'right' : 'left';
     const closingLines = wrapCanvasText(ctx, closingText, paperW - innerPad * 2 - 102);
     const closingTop = cursorY + 34 - Math.max(0, closingLines.length - 1) * 9;
     closingLines.forEach((line, i) => {
-      ctx.fillText(line, px + innerPad, closingTop + i * 24);
+      ctx.fillText(line, edgeStart, closingTop + i * 24);
     });
 
     // Stamp seal
     const stampColor = isOff ? '#b33b2e' : '#314b46';
     const stampLabel = isOff ? t.stampOffDuty : t.stampProof;
-    const scx = px + paperW - innerPad - 40;
+    const scx = isRtl ? px + innerPad + 40 : px + paperW - innerPad - 40;
     const scy = cursorY + 48;
     ctx.save();
     ctx.translate(scx, scy);
@@ -4134,12 +4288,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     inp.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         event.preventDefault();
+        const hasItems = collectItems().length > 0;
         if (idx < inputs.length - 1 && inp.value.trim()) {
           inputs[idx + 1].focus();
-        } else if (state.mode === 'proof' && collectItems().length) {
+        } else if (state.mode === 'proof' && hasItems) {
           issueSlip();
-        } else if (state.mode === 'off-duty' && event.shiftKey && collectItems().length) {
-          issueSlip();
+        } else if (state.mode === 'off-duty' && hasItems) {
+          if (event.shiftKey) {
+            issueSlip();
+          } else {
+            el.stampBtn.focus({ preventScroll: false });
+            setHint(currentMessages().enterToStampHint, false, 3200);
+          }
+        } else if (!hasItems) {
+          setHint(currentMessages().needOneItem, true, 2600);
         }
       }
     });
@@ -4188,14 +4350,52 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   });
 
-  el.tearBtn.addEventListener('click', tearActiveSlip);
-  el.savePngBtn.addEventListener('click', exportSlipPng);
+  el.tearBtn.addEventListener('click', () => tearActiveSlip(true));
+  el.savePngBtn.addEventListener('click', () => {
+    const slip = getActiveSlip();
+    if (!slip) return;
+    if (!slip.torn) {
+      tearActiveSlip(false);
+      clearTimeout(autoExportTimer);
+      autoExportTimer = setTimeout(() => {
+        exportSlipPng();
+      }, prefersReducedMotion() ? 0 : 260);
+    } else {
+      exportSlipPng();
+    }
+  });
   el.newSlipBtn.addEventListener('click', () => {
+    if (isFeeding) return;
+    activeSlipId = null;
+    renderActiveSlip(false);
+    renderSessionStrip();
     el.item1.focus({ preventScroll: false });
+    if (window.innerWidth < 860) {
+      el.item1.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    }
   });
 
+  function restoreClearedSession() {
+    if (!undoSnapshot) return;
+    state.slips = undoSnapshot.slips;
+    state.proofSeq = undoSnapshot.proofSeq;
+    state.proofSeqDate = undoSnapshot.proofSeqDate;
+    activeSlipId = undoSnapshot.activeSlipId;
+    undoSnapshot = null;
+    saveState();
+    renderActiveSlip(false);
+    renderSessionStrip();
+    showToast(currentMessages().restoredNotice);
+  }
+
   el.clearSessionBtn.addEventListener('click', () => {
-    if (isFeeding) return;
+    if (isFeeding || !state.slips.length) return;
+    undoSnapshot = {
+      slips: state.slips.slice(),
+      proofSeq: state.proofSeq,
+      proofSeqDate: state.proofSeqDate,
+      activeSlipId
+    };
     state.slips = [];
     state.proofSeq = 0;
     state.proofSeqDate = '';
@@ -4203,7 +4403,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     saveState();
     renderActiveSlip(false);
     renderSessionStrip();
-    showToast(currentMessages().clearedNotice);
+    const t = currentMessages();
+    showToast(t.clearedNotice, {
+      duration: 4500,
+      actionLabel: t.undo,
+      onAction: restoreClearedSession
+    });
   });
 
   function setClearOnClose(checked) {
@@ -4211,7 +4416,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     syncClearOnCloseUI();
     saveState();
   }
-  el.clearOnClose.addEventListener('change', () => setClearOnClose(el.clearOnClose.checked));
   el.prefClearOnClose.addEventListener('change', () => setClearOnClose(el.prefClearOnClose.checked));
 
   function setSoundEnabled(on) {
@@ -4221,7 +4425,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     saveState();
   }
   el.soundToggle.addEventListener('click', () => setSoundEnabled(!state.soundEnabled));
-  el.prefSound.addEventListener('change', () => setSoundEnabled(el.prefSound.checked));
 
   el.language.addEventListener('change', () => {
     const val = el.language.value;
@@ -4271,6 +4474,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     clearTimeout(feedTimer);
     clearTimeout(toastTimer);
     clearTimeout(hintTimer);
+    clearTimeout(autoExportTimer);
     closeAudio();
     if (state.clearOnClose) {
       state.draft = ['', '', ''];
